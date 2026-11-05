@@ -1,0 +1,20 @@
+{
+  "provenance": "synthetic_demo_inventory_not_live_availability",
+  "slots": [
+    {"slot_id": "S1", "label": "09:00-10:00", "order": 1},
+    {"slot_id": "S2", "label": "10:00-11:00", "order": 2},
+    {"slot_id": "S3", "label": "11:00-12:00", "order": 3},
+    {"slot_id": "S4", "label": "12:00-13:00", "order": 4}
+  ],
+  "resources": [
+    {"resource_id": "STUDY_ROOM_A", "resource_type": "study_room", "display_name": "Study Room A", "campus_node": "Library", "capacity": 8, "available_slots": ["S1", "S2", "S3"]},
+    {"resource_id": "STUDY_ROOM_B", "resource_type": "study_room", "display_name": "Study Room B", "campus_node": "Student_Services", "capacity": 6, "available_slots": ["S2", "S3", "S4"]},
+    {"resource_id": "EXAM_HALL_A", "resource_type": "exam_hall", "display_name": "Exam Hall A", "campus_node": "Exam_Hall", "capacity": 120, "available_slots": ["S1", "S2"]},
+    {"resource_id": "SEMINAR_ROOM_A", "resource_type": "seminar_room", "display_name": "Seminar Room A", "campus_node": "Seminar_Room", "capacity": 40, "available_slots": ["S2", "S3", "S4"]},
+    {"resource_id": "AI_LAB_A", "resource_type": "ai_lab", "display_name": "AI Lab A", "campus_node": "AI_Lab", "capacity": 30, "available_slots": ["S1", "S3"]}
+  ],
+  "existing_bookings": [
+    {"resource_id": "STUDY_ROOM_A", "slot_id": "S2", "booking_id": "DEMO-RES-001"},
+    {"resource_id": "SEMINAR_ROOM_A", "slot_id": "S3", "booking_id": "DEMO-RES-002"}
+  ]
+}

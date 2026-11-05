@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/smart-campus/request.schema.json",
+  "title": "Smart Campus Request",
+  "description": "Normalized request contract for the classroom smart-campus prototype. Conditional requirements are enforced by preprocessing because they depend on request_type and routing flags.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_type",
+    "role"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "user_id": {
+      "type": "string",
+      "minLength": 1,
+      "default": "demo-user"
+    },
+    "role": {
+      "type": "string",
+      "enum": [
+        "Student",
+        "Instructor",
+        "Staff"
+      ]
+    },
+    "request_type": {
+      "type": "string",
+      "enum": [
+        "Navigation_Only",
+        "Eligibility_Check",
+        "Booking_or_Scheduling",
+        "Urgent_Service_Request",
+        "Full_Service_Request"
+      ]
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ],
+      "default": "medium"
+    },
+    "time_sensitivity": {
+      "type": "boolean",
+      "default": false
+    },
+    "crowd_level": {
+      "type": "string",
+      "enum": [
+        "low",
+        "moderate",
+        "high"
+      ],
+      "default": "moderate"
+    },
+    "distance": {
+      "type": "number",
+      "minimum": 0
+    },
+    "eligibility_signal": {
+      "type": "string",
+      "enum": [
+        "eligible",
+        "ineligible",
+        "unknown"
+      ],
+      "default": "unknown",
+      "description": "ANN feature only; not authoritative evidence."
+    },
+    "origin": {
+      "type": "string",
+      "minLength": 1
+    },
+    "destination": {
+      "type": "string",
+      "minLength": 1
+    },
+    "route_guidance_required": {
+      "type": "boolean",
+      "default": false
+    },
+    "requires_allocation": {
+      "type": "boolean",
+      "default": false
+    },
+    "resource_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "requested_action": {
+      "type": "string",
+      "minLength": 1
+    },
+    "course_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "program": {
+      "type": "string",
+      "minLength": 1
+    },
+    "completed_prerequisites": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "requested_slot": {
+      "type": "string",
+      "minLength": 1
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "request_type": {
+            "const": "Navigation_Only"
+          }
+        },
+        "required": [
+          "request_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "origin",
+          "destination"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "route_guidance_required": {
+            "const": true
+          }
+        },
+        "required": [
+          "route_guidance_required"
+        ]
+      },
+      "then": {
+        "required": [
+          "origin"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "request_type": {
+            "const": "Booking_or_Scheduling"
+          }
+        },
+        "required": [
+          "request_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "requested_action",
+          "resource_type"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "request_type": {
+            "const": "Eligibility_Check"
+          }
+        },
+        "required": [
+          "request_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "requested_action"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "request_type": {
+            "const": "Urgent_Service_Request"
+          }
+        },
+        "required": [
+          "request_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "requested_action",
+          "resource_type"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "request_type": {
+            "const": "Full_Service_Request"
+          }
+        },
+        "required": [
+          "request_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "requested_action",
+          "resource_type"
+        ]
+      }
+    }
+  ]
+}

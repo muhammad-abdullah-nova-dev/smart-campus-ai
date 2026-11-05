@@ -1,0 +1,43 @@
+{
+  "graph_id": "campus-unweighted-demo",
+  "display_name": "Campus Unweighted Graph (editable transcription)",
+  "graph_type": "unweighted",
+  "source_label": "assignment_transcribed_best_effort",
+  "directed": false,
+  "nodes": [
+    {"id": "Main_Gate", "name": "Main Gate", "x": 0, "y": 4},
+    {"id": "Parking", "name": "Parking", "x": 2, "y": 4},
+    {"id": "Bus_Stop", "name": "Bus Stop", "x": 0, "y": 1},
+    {"id": "Medical_Center", "name": "Medical Center", "x": 1, "y": 1},
+    {"id": "Hostel", "name": "Hostel", "x": 2, "y": 0},
+    {"id": "Admin_Block", "name": "Admin Block", "x": 3, "y": 5},
+    {"id": "Student_Services", "name": "Student Services", "x": 6, "y": 5},
+    {"id": "Exam_Hall", "name": "Exam Hall", "x": 8, "y": 5},
+    {"id": "Seminar_Room", "name": "Seminar Room", "x": 10, "y": 4},
+    {"id": "Library", "name": "Library", "x": 6, "y": 2},
+    {"id": "Science_Block", "name": "Science Block", "x": 7, "y": 1},
+    {"id": "AI_Lab", "name": "AI Lab", "x": 9, "y": 2},
+    {"id": "Cafeteria", "name": "Cafeteria", "x": 4, "y": 1}
+  ],
+  "edges": [
+    {"source": "Main_Gate", "target": "Admin_Block"},
+    {"source": "Main_Gate", "target": "Parking"},
+    {"source": "Main_Gate", "target": "Bus_Stop"},
+    {"source": "Main_Gate", "target": "Hostel"},
+    {"source": "Parking", "target": "Bus_Stop"},
+    {"source": "Parking", "target": "Science_Block"},
+    {"source": "Bus_Stop", "target": "Medical_Center"},
+    {"source": "Medical_Center", "target": "Hostel"},
+    {"source": "Hostel", "target": "Cafeteria"},
+    {"source": "Admin_Block", "target": "Student_Services"},
+    {"source": "Admin_Block", "target": "Exam_Hall"},
+    {"source": "Student_Services", "target": "Library"},
+    {"source": "Exam_Hall", "target": "Seminar_Room"},
+    {"source": "Exam_Hall", "target": "Science_Block"},
+    {"source": "Library", "target": "AI_Lab"},
+    {"source": "Library", "target": "Cafeteria"},
+    {"source": "Cafeteria", "target": "Science_Block"},
+    {"source": "Science_Block", "target": "AI_Lab"},
+    {"source": "Science_Block", "target": "Seminar_Room"}
+  ]
+}

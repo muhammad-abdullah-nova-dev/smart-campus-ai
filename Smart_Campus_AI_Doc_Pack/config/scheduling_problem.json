@@ -1,0 +1,31 @@
+{
+  "problem_id": "campus-schedule-demo-G1-G6",
+  "provenance": "editable_demo_interpretation_of_assignment_CSP_figure",
+  "variable_order": ["G1", "G2", "G3", "G4", "G5", "G6"],
+  "slot_order": ["S1", "S2", "S3", "S4"],
+  "domains": {
+    "G1": ["S1", "S2", "S3", "S4"],
+    "G2": ["S1", "S2", "S3", "S4"],
+    "G3": ["S1", "S2", "S3", "S4"],
+    "G4": ["S1", "S2", "S3", "S4"],
+    "G5": ["S1", "S2", "S3", "S4"],
+    "G6": ["S1", "S2", "S3", "S4"]
+  },
+  "not_equal_constraints": [
+    {"left": "G1", "right": "G2", "label": "conflict"},
+    {"left": "G1", "right": "G4", "label": "conflict"},
+    {"left": "G2", "right": "G4", "label": "conflict"},
+    {"left": "G3", "right": "G5", "label": "conflict"},
+    {"left": "G3", "right": "G6", "label": "conflict"},
+    {"left": "G5", "right": "G6", "label": "conflict"},
+    {"left": "G1", "right": "G3", "label": "examiner_clash"},
+    {"left": "G2", "right": "G5", "label": "supervisor_clash"}
+  ],
+  "precedence_constraints": [
+    {"before": "G4", "after": "G3", "label": "precedence"}
+  ],
+  "unsatisfiable_demo": {
+    "domains": {"X1": ["S1"], "X2": ["S1"]},
+    "not_equal_constraints": [{"left": "X1", "right": "X2", "label": "forced_conflict"}]
+  }
+}
