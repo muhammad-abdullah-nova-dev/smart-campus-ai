@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/smart-campus/response.schema.json",
+  "title": "Smart Campus Final Response",
+  "type": "object",
+  "required": ["request_id", "request_type", "status", "modules_executed", "routing_decisions", "summary", "explanation", "errors"],
+  "properties": {
+    "request_id": {"type": "string"},
+    "request_type": {"type": "string", "enum": ["Navigation_Only", "Eligibility_Check", "Booking_or_Scheduling", "Urgent_Service_Request", "Full_Service_Request"]},
+    "status": {"type": "string", "enum": ["SUCCESS", "REJECTED", "NEEDS_INFORMATION", "INVALID_REQUEST", "NO_SOLUTION", "NO_ROUTE", "PARTIAL_SUCCESS", "MODULE_ERROR"]},
+    "modules_executed": {"type": "array", "items": {"type": "string"}},
+    "priority": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "object", "required": ["model", "label"], "properties": {"model": {"type": "string"}, "label": {"type": "string"}, "binary_urgent": {"type": ["boolean", "null"]}, "probabilities": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0, "maximum": 1}}, "explanation": {"type": "string"}}}
+      ]
+    },
+    "logic": {"type": ["object", "null"], "properties": {"status": {"type": "string", "enum": ["ALLOWED", "DENIED", "NEEDS_INFORMATION", "NOT_APPLICABLE"]}, "eligible": {"type": ["boolean", "null"]}, "authorized": {"type": ["boolean", "null"]}, "matched_rules": {"type": "array", "items": {"type": "string"}}, "facts_used": {"type": "array", "items": {"type": "string"}}, "reason_code": {"type": ["string", "null"]}, "explanation": {"type": "string"}, "missing_facts": {"type": "array", "items": {"type": "string"}}}, "required": ["status", "explanation"]},
+    "assignment": {"type": ["object", "null"], "properties": {"status": {"type": "string", "enum": ["ASSIGNED", "NO_SOLUTION", "NOT_RUN"]}, "assignments": {"type": "array", "items": {"type": "object"}}, "search_stats": {"type": "object"}, "heuristics_used": {"type": "array", "items": {"type": "string"}}, "explanation": {"type": "string"}}, "required": ["status", "explanation"]},
+    "route": {"type": ["object", "null"], "properties": {"status": {"type": "string", "enum": ["FOUND", "NO_ROUTE", "NOT_RUN"]}, "algorithm": {"type": ["string", "null"]}, "graph_type": {"type": ["string", "null"]}, "path": {"type": "array", "items": {"type": "string"}}, "total_cost": {"type": ["number", "null"]}, "hop_count": {"type": ["integer", "null"]}, "expanded_nodes": {"type": "array", "items": {"type": "string"}}, "expanded_count": {"type": "integer", "minimum": 0}, "explanation": {"type": "string"}}, "required": ["status", "path", "expanded_count", "explanation"]},
+    "routing_decisions": {"type": "array", "items": {"type": "string"}},
+    "summary": {"type": "string"},
+    "explanation": {"type": "string"},
+    "errors": {"type": "array", "items": {"type": "object", "required": ["code", "message"], "properties": {"code": {"type": "string"}, "message": {"type": "string"}, "field": {"type": ["string", "null"]}}}},
+    "warnings": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}
