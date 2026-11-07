@@ -1,0 +1,30 @@
+{
+  "policy_set_id": "classroom-demo-policy-v1",
+  "provenance": "configurable_policy_not_official_university_policy",
+  "staff_role_enabled": true,
+  "demo_users": [
+    {"user_id": "demo-student-01", "role": "Student", "active": true, "program": "SE", "enrolled_courses": ["AI101"], "completed_prerequisites": ["PRG101", "MATH101"]},
+    {"user_id": "demo-instructor-01", "role": "Instructor", "active": true, "program": "CS", "enrolled_courses": [], "completed_prerequisites": []},
+    {"user_id": "demo-staff-01", "role": "Staff", "active": true, "program": "Operations", "enrolled_courses": [], "completed_prerequisites": []}
+  ],
+  "permissions": [
+    {"rule_id": "L-001", "role": "Student", "action": "check_course_eligibility", "resource_type": "course", "effect": "allow", "reason": "Students may check their own course eligibility in this demo."},
+    {"rule_id": "L-002", "role": "Instructor", "action": "check_course_eligibility", "resource_type": "course", "effect": "allow", "reason": "Instructors may query course requirements in this demo."},
+    {"rule_id": "L-003", "role": "Staff", "action": "check_course_eligibility", "resource_type": "course", "effect": "allow", "reason": "Staff may query course requirements in this demo."},
+    {"rule_id": "L-010", "role": "Student", "action": "book", "resource_type": "study_room", "effect": "allow", "reason": "Student study-room booking is permitted by the classroom demo policy."},
+    {"rule_id": "L-011", "role": "Instructor", "action": "book", "resource_type": "study_room", "effect": "allow", "reason": "Instructor study-room booking is permitted by the classroom demo policy."},
+    {"rule_id": "L-012", "role": "Staff", "action": "book", "resource_type": "study_room", "effect": "allow", "reason": "Staff study-room booking is permitted by the classroom demo policy."},
+    {"rule_id": "L-020", "role": "Instructor", "action": "book", "resource_type": "exam_hall", "effect": "allow", "reason": "Exam-hall booking is instructor-only in this classroom demo."},
+    {"rule_id": "L-021", "role": "Staff", "action": "book", "resource_type": "exam_hall", "effect": "allow", "reason": "Exam-hall booking is available to authorized staff in this classroom demo."},
+    {"rule_id": "L-030", "role": "Student", "action": "request_urgent_service", "resource_type": "campus_service", "effect": "allow", "reason": "Students may request urgent service; triage and assignment are still separately validated."},
+    {"rule_id": "L-031", "role": "Instructor", "action": "request_urgent_service", "resource_type": "campus_service", "effect": "allow", "reason": "Instructors may request urgent service in this demo."},
+    {"rule_id": "L-032", "role": "Staff", "action": "request_urgent_service", "resource_type": "campus_service", "effect": "allow", "reason": "Staff may request urgent service in this demo."},
+    {"rule_id": "L-040", "role": "Student", "action": "access", "resource_type": "public_area", "effect": "allow", "reason": "Public campus area access is permitted in this demo."}
+  ],
+  "courses": [
+    {"course_id": "AI101", "required_programs": ["CS", "SE"], "prerequisites": ["PRG101", "MATH101"]},
+    {"course_id": "AI201", "required_programs": ["CS", "SE"], "prerequisites": ["AI101", "MATH101"]}
+  ],
+  "default_for_missing_permission": "deny",
+  "default_for_missing_required_fact": "needs_information"
+}
