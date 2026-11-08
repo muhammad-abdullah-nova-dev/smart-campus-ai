@@ -1,0 +1,33 @@
+{
+  "dataset_name": "smart_campus_priority_synthetic_v1",
+  "provenance": "synthetic_demo",
+  "description": "Reproducible synthetic dataset for educational ANN priority demonstration.",
+  "random_seed": 42,
+  "total_samples": 1200,
+  "weights": {
+    "role": 0.1,
+    "request_type": 0.1,
+    "severity": 0.25,
+    "time_sensitivity": 0.2,
+    "crowd_level": 0.15,
+    "distance": 0.15,
+    "eligibility_signal": 0.05
+  },
+  "thresholds": {
+    "Urgent": 0.75,
+    "High": 0.55,
+    "Normal": 0.3,
+    "Low": 0.0
+  },
+  "class_distribution": {
+    "Normal": 576,
+    "High": 398,
+    "Low": 148,
+    "Urgent": 78
+  },
+  "binary_distribution": {
+    "0": 1122,
+    "1": 78
+  },
+  "disclaimer": "This synthetic dataset is for classroom demonstration only and does not reflect real campus incident data."
+}
