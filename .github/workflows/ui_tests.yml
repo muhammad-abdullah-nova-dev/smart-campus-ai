@@ -1,4 +1,4 @@
-name: Smart Campus - Core AI Unit & Contract CI
+name: Smart Campus - Automated Test Suite (Unit & Selenium UI)
 
 on:
   push:
@@ -6,10 +6,16 @@ on:
   pull_request:
     branches: [ main, develop ]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  unit-tests:
-    name: Run Core AI Unit & Regression Tests
+  unit-and-ui-tests:
+    name: Run Unit Tests & Headless Selenium WebDriver UI Suite
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -20,13 +26,87 @@ jobs:
           python-version: "3.11"
           cache: "pip"
 
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package.json
+
+      - name: Set up Google Chrome (Headless)
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
+      - name: Verify Chrome Installation
+        run: |
+          google-chrome --version
+          chromedriver --version || true
+
       - name: Install Python Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install pytest pytest-cov scikit-learn numpy pydantic fastapi jsonschema
+          pip install pytest pytest-cov selenium fastapi uvicorn pydantic scikit-learn numpy
 
-      - name: Run Unit, Contract & Docstring Tests
+      - name: Run Unit Tests (Application Logic, Rules, Algorithms, CSP)
         run: |
           mkdir -p reports
-          pytest --ignore=tests/ui -v --junitxml=reports/unit-test-results.xml
+          pytest tests/unit -v --junitxml=reports/unit-test-results.xml
+
+      - name: Install Frontend Dependencies & Build Next.js Production Bundle
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Start FastAPI Backend in Background
+        run: |
+          python -m uvicorn api:app --host 127.0.0.1 --port 8000 &
+          echo "FastAPI backend started in background process."
+
+      - name: Start Next.js Production Server in Background
+        working-directory: frontend
+        run: |
+          node ./node_modules/next/dist/bin/next start -p 3001 &
+          echo "Next.js frontend started on port 3001."
+
+      - name: Await Service Availability (Health Check)
+        run: |
+          echo "Polling backend http://127.0.0.1:8000/api/health..."
+          for i in {1..30}; do
+            if curl -s http://127.0.0.1:8000/api/health | grep -q "healthy"; then
+              echo "FastAPI backend is ready!"
+              break
+            fi
+            sleep 1
+          done
+
+          echo "Polling frontend http://localhost:3001..."
+          for i in {1..30}; do
+            if curl -s http://localhost:3001 > /dev/null; then
+              echo "Next.js frontend is ready!"
+              break
+            fi
+            sleep 1
+          done
+
+      - name: Execute Selenium WebDriver UI Tests
+        env:
+          HEADLESS: "true"
+          FRONTEND_URL: "http://localhost:3001"
+        run: |
+          pytest tests/ui -v --junitxml=reports/ui-test-results.xml
+
+      - name: Archive Test Results (JUnit XML)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-test-results
+          path: reports/*.xml
+
+      - name: Archive Test Failure Screenshots (if any)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-failure-screenshots
+          path: report/screenshots/test_failures/*.png
