@@ -46,9 +46,9 @@ export default function SettingsPage() {
         <div
           className="surface-panel"
           style={{
-            backgroundColor: "#F8FAFC",
+            backgroundColor: "var(--surface-muted)",
             borderColor: "var(--border)",
-            borderLeft: "4px solid #3B82F6",
+            borderLeft: "4px solid var(--primary)",
           }}
         >
           <div style={{ display: "flex", alignItems: "flex-start", gap: "12px" }}>
