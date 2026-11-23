@@ -52,6 +52,14 @@ Use CSS variables/tokens; do not hard-code unrelated shades inside components. T
 | `--violet-muted` | `#6252A5` | Optional ANN/priority family; use sparingly |
 | `--map-edge` | `#B6C2CE` | Campus graph edges |
 | `--map-route` | `#315EEB` | Computed route path |
+| `--twin-sky-day` | `#E8F0FE` | 3D Digital twin daylight ambient sky |
+| `--twin-sky-night` | `#080E18` | 3D Digital twin cybernetic night sky |
+| `--twin-building` | `#1E293B` | 3D Architectural building base tone |
+| `--twin-building-glow` | `#38BDF8` | 3D Selected building highlight & edge glow |
+| `--twin-path-glow` | `#00F0FF` | 3D Active route bezier tube emission |
+| `--twin-particle` | `#60A5FA` | 3D Navigation waypoint particle trail |
+| `--neural-synapse` | `#A855F7` | 3D Neural network synaptic pulse |
+| `--logic-laser` | `#10B981` | 3D FOL verified proof laser beam |
 
 The interface is primarily light. Use the dark sidebar and dark route/map visualization as deliberate contrast, not a full-app dark mode by default. Do not communicate status by color alone; pair each status with words and, where useful, an icon.
 
@@ -148,13 +156,23 @@ Provide copy request ID, copy result JSON and start similar request actions when
 - If only session memory exists, label it `This session` and explain it clears on reload. Do not imply persistent history.
 - Provide a dense, high-legibility table with status text, type, date, request ID and compact module chips. Row hover and focus states are subtle.
 
-### 4.5 Campus map
-- Derive nodes and edges from the supplied configured graph, not made-up campus geography. Clearly label the graph as configurable classroom-demo data.
-- Render an interactive SVG map/graph, with stable node positions and legible labels. Nodes should be keyboard-focusable and selectable, edges distinct from the highlighted computed route, and start/destination visually distinguishable.
-- Show graph mode (`Unweighted`/`Weighted`), selected algorithm and real route metrics when a route has been calculated.
-- Include a compact route planner with source/destination selection and a `Find route` action calling the system's navigation logic through the API. Do not reimplement BFS/A*/UCS in TypeScript.
-- Allow reset/clear, selected-node details, and graph-mode switching if the backend supports both configured graphs.
-- No fake tiles, random building icons, or geographic claims. A schematic campus graph is acceptable and may look excellent without pretending to be a GPS map.
+### 4.5 Campus map — Interactive 3D Digital Twin & 2D Schematic Dual-Engine
+- **Dual-Engine Viewport:** Support both a high-fidelity **3D Digital Twin** (WebGL / Three.js / React Three Fiber) and an accessible **2D Schematic SVG Canvas** toggle. Automated Selenium test suites continue testing against the 2D SVG canvas (`svg.campus-canvas`), while human operators can toggle into the full immersive 3D digital twin.
+- **3D Procedural Campus Architecture:**
+  - Procedural architectural building blocks representing the 13 campus nodes (`Main_Gate`, `Admin_Block`, `Library`, `Science_Block`, `AI_Lab`, `Hostel`, `Sports_Complex`, `Exam_Hall`, `Cafeteria`, `Student_Services`, `Seminar_Room`, `Parking`, `Bus_Stop`).
+  - Dark slate low-poly architecture (`--twin-building`) with neon perimeter edges and illuminated window patterns.
+  - Interactive Raycasting: hovering over any 3D building highlights its geometry with `--twin-building-glow`, displays a floating glassmorphic tooltip with building details and coordinates, and clicking focuses the camera on the building.
+- **Dynamic 3D Camera Controls & View Presets:**
+  - Smooth OrbitControls with constrained azimuth and polar angles to prevent disorienting upside-down navigation.
+  - View Presets toolbar: **Cinematic Isometric** (default $45^\circ$ angle), **Top-Down Orthographic** (tactical 2.5D overview), and **First-Person Fly-Through** (smooth camera interpolation following computed route paths).
+- **3D Pathfinding & Route Tube Extrusion:**
+  - Inactive campus graph edges are rendered as subtle glowing fiber-optic conduits along the ground plane.
+  - When a route is calculated by the backend ($A^*$, BFS, or UCS), extrude a glowing 3D Catmull-Rom spline tube (`--twin-path-glow`) connecting the traversed waypoint buildings.
+  - Animate high-speed particle photons traveling continuously along the active route tube from origin to destination.
+- **Lighting & Atmosphere Modes:**
+  - **Twilight / Cybernetic Night Mode (Default for 3D):** Volumetric ground fog, directional cyan rim lighting, dark reflective ground plane with grid markings.
+  - **Daylight Mode:** Crisp architectural shadows, bright sky ambient lighting, soft clean materials.
+- **2D/3D Synchronization:** Endpoint selection in the route planner (`Origin` / `Destination` selects or clicks on 3D buildings) immediately updates both the 3D viewport and the 2D SVG canvas.
 
 ### 4.6 AI modules
 Present the required AI methods as inspectable modules rather than marketing claims.
@@ -170,6 +188,24 @@ Present the required AI methods as inspectable modules rather than marketing cla
 - Offer safe read-only inspection by default. If editing is implemented, validate on the server and make save/reset actions explicit with confirmation.
 - Show `Classroom demo — policies, resource inventory and priority data are synthetic/configurable, not official campus data.` persistently in an appropriate information area.
 - Include backend URL/connection status only where safe; never expose secrets or environment values.
+
+### 4.8 Spatial 3D AI Decision Visualizations (Showcase Mode)
+To elevate the educational and demonstration impact into an exceptional product experience, the interface includes interactive 3D spatial representations of the underlying AI algorithms:
+
+1. **3D Neural Network Architecture Visualizer (ANN Priority):**
+   - Render the operational MLP architecture (7 input features $\rightarrow$ 4 hidden neurons $\rightarrow$ 3 hidden neurons $\rightarrow$ 4 priority classes) as floating translucent nodes in 3D space.
+   - When a priority classification executes, trigger animated light pulses traveling across the synapic weight connections, lighting up the active activation paths and glowing on the predicted class node (`P1_Urgent`, `P2_High`, `P3_Medium`, `P4_Low`).
+2. **3D First-Order Logic Symbolic Gate (FOL Authorization):**
+   - Visualize the security gate as an interactive cryptographic / holographic barrier.
+   - Matched rules (`POL-001`, `POL-002`, etc.) materialize as glowing laser beams intersecting with grounded user facts.
+   - If the request is `ALLOWED`, the barrier turns vibrant emerald (`--success`) and unlocks with a clean geometric particle expansion.
+   - If `DENIED`, the fail-closed barrier flashes crimson (`--danger`), projecting a translucent holographic reason code shield.
+3. **3D CSP Timetable Hypercube & Conflict Raycaster:**
+   - Model the multi-variable activity scheduling problem (G1-G6) across resources and time slots as an interactive 3D coordinate cube (Variables $\times$ Slots $\times$ Rooms).
+   - Display active constraints as red tension cords between conflicting variables.
+   - When the user runs the CSP solver demo, visualize the Forward Checking domain reduction in real time: pruned slots dissolve into particles, and backtracking shows the variable assignment rewind before settling into the conflict-free solution.
+4. **3D Search Frontier & Heuristic Admissibility Wavefront:**
+   - Visualize graph traversal in 3D: visited nodes illuminate, expanding wavefront rings represent the frontier exploration, and $A^*$ reveals the Euclidean straight-line distance vector to the goal node compared against the actual cumulative edge weight.
 
 ## 5. Reusable component catalog
 
@@ -223,7 +259,7 @@ Use **Motion for React** (`motion` package, imports from `motion/react`) for sta
 
 - Use **Next.js App Router + TypeScript**. Prefer Server Components for read-only shell/data where practical and Client Components only for interactive forms, maps, drawers and Motion-based interactions.
 - Use Tailwind CSS with a consistent token layer. Use shadcn/ui or similarly accessible primitives selectively if already configured; do not blindly install a second competing component system.
-- Use Motion for React for purposeful motion, Lucide React for icons and Recharts only for relevant charts based on real returned data. Do not add Three.js/3D or a huge animation stack without a compelling product reason.
+- Use Motion for React for purposeful motion, Lucide React for icons, Recharts for analytics, and **Three.js / React Three Fiber** (`three`, `@react-three/fiber`, `@react-three/drei`) for the Interactive 3D Campus Digital Twin and Spatial AI Subsystem Visualizers. Always implement 3D viewports with dynamic client imports (`next/dynamic` with `ssr: false`) and provide a persistent 2D SVG canvas fallback to guarantee 100% test automation pass rates and zero hydration errors.
 - Keep backend algorithms in Python. The TypeScript frontend must never become a second implementation of ANN priority, Logic/KB, CSP, BFS, UCS or A*.
 - Prefer a same-origin Next.js Route Handler/BFF that proxies to the Python backend. Use a server-only `BACKEND_API_URL` environment variable; do not expose internal host addresses or secrets via `NEXT_PUBLIC_*` variables.
 - Create typed API functions, request/result types and explicit loading/error handling. Keep transport logic separate from page components.

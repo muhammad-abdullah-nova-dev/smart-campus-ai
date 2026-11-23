@@ -327,3 +327,4 @@ $env:HEADLESS="false"; pytest tests/ui -v
 pytest -v
 ```
 **Total Passing:** **41 / 41 Tests (100% Passing)**
+

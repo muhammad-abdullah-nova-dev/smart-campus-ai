@@ -61,6 +61,18 @@ Use synthetic demo records with stable names/IDs. The report should capture actu
 
 - Expected: a valid logic/assignment result is preserved; route result explains no route exists.
 
+### D9 - 3D Campus Digital Twin Interactive Flight & Route Extrusion
+- Example: Toggle 3D Digital Twin on `/campus-map`. User orbits camera around procedural campus buildings, switches between Day and Twilight lighting, and clicks `Main_Gate` -> `AI_Lab`.
+- Expected: 3D viewport renders low-poly buildings with neon perimeter lines. Executing $A^*$ extrudes a glowing cyan Catmull-Rom spline tube along the 3D ground plane with animated photon particles traversing the path. Camera smoothly interpolates along the route in Fly-Through mode.
+
+### D10 - 3D Neural Network Synapse Activation (Showcase)
+- Example: Inspect ANN priority module on `/modules` under the Priority Models tab.
+- Expected: 3D floating nodes represent input features, hidden layers (4 and 3 neurons), and 4 priority classes. Running triage triggers animated particle pulses along active weight edges, culminating in an illuminated predicted class beacon.
+
+### D11 - 3D CSP Timetable Hypercube & Forward Checking
+- Example: Run the multi-variable activity scheduling demo (G1-G6) on `/modules`.
+- Expected: 3D spatial matrix displays slot allocations. Red tension cords represent clash constraints. Forward Checking dynamically prunes conflicting candidate slots with geometric particle dissolution, converging on the conflict-free schedule.
+
 ## 4. Visual expectations
 
 - One clear status title and concise natural-language summary.
@@ -68,4 +80,5 @@ Use synthetic demo records with stable names/IDs. The report should capture actu
 - Use a module trace/timeline to show exact order.
 - Use tables for assignment variables/candidates and route metrics.
 - Show rule IDs, heuristics and search statistics in expandable technical details.
+- Dual-engine campus map with seamless toggle between 2D SVG canvas and 3D WebGL Digital Twin.
 - Errors should show corrective action, not raw stack traces.
