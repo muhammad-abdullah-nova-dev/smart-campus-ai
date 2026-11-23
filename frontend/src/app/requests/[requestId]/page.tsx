@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, use } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -15,6 +16,7 @@ import {
   AlertTriangle,
   ChevronDown,
   ChevronUp,
+  Sparkles,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -22,6 +24,16 @@ import { PriorityBadge } from "@/components/PriorityBadge";
 import { ExecutionTimeline } from "@/components/ExecutionTimeline";
 import { getRequestDetail } from "@/lib/api";
 import { FinalResponse } from "@/lib/types";
+
+const NeuralNetwork3D = dynamic(
+  () => import("@/components/NeuralNetwork3D").then((m) => m.NeuralNetwork3D),
+  { ssr: false }
+);
+
+const LogicGate3D = dynamic(
+  () => import("@/components/LogicGate3D").then((m) => m.LogicGate3D),
+  { ssr: false }
+);
 
 export default function RequestDetailPage({
   params,
@@ -38,6 +50,8 @@ export default function RequestDetailPage({
   const [copiedJson, setCopiedJson] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
   const [showJson, setShowJson] = useState(false);
+  const [show3DPriority, setShow3DPriority] = useState(false);
+  const [show3DLogic, setShow3DLogic] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -190,11 +204,24 @@ export default function RequestDetailPage({
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
           {/* 1. Priority Triage Result */}
           <div className="surface-panel">
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
-              <Clock size={18} style={{ color: "var(--primary)" }} />
-              <h2 style={{ fontSize: "16px", fontWeight: 700, color: "var(--ink)" }}>
-                Priority Triage Estimate
-              </h2>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", flexWrap: "wrap", gap: "8px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <Clock size={18} style={{ color: "var(--primary)" }} />
+                <h2 style={{ fontSize: "16px", fontWeight: 700, color: "var(--ink)" }}>
+                  Priority Triage Estimate
+                </h2>
+              </div>
+              {data.priority && (
+                <button
+                  type="button"
+                  onClick={() => setShow3DPriority(!show3DPriority)}
+                  className="btn-secondary"
+                  style={{ fontSize: "11px", height: "26px", padding: "0 8px", display: "inline-flex", alignItems: "center", gap: "4px" }}
+                >
+                  <Sparkles size={12} />
+                  <span>{show3DPriority ? "Hide 3D" : "3D Synapse View"}</span>
+                </button>
+              )}
             </div>
 
             {data.priority ? (
@@ -208,6 +235,13 @@ export default function RequestDetailPage({
                 <p style={{ fontSize: "13px", color: "var(--ink-soft)", lineHeight: 1.5 }}>
                   {data.priority.explanation}
                 </p>
+
+                {show3DPriority && (
+                  <div style={{ marginTop: "4px" }}>
+                    <NeuralNetwork3D />
+                  </div>
+                )}
+
                 <div
                   style={{
                     padding: "8px 12px",
@@ -230,11 +264,24 @@ export default function RequestDetailPage({
 
           {/* 2. Logic / Knowledge Base Decision */}
           <div className="surface-panel">
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
-              <ShieldCheck size={18} style={{ color: "var(--primary)" }} />
-              <h2 style={{ fontSize: "16px", fontWeight: 700, color: "var(--ink)" }}>
-                First-Order Logic Decision
-              </h2>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", flexWrap: "wrap", gap: "8px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <ShieldCheck size={18} style={{ color: "var(--primary)" }} />
+                <h2 style={{ fontSize: "16px", fontWeight: 700, color: "var(--ink)" }}>
+                  First-Order Logic Decision
+                </h2>
+              </div>
+              {data.logic && (
+                <button
+                  type="button"
+                  onClick={() => setShow3DLogic(!show3DLogic)}
+                  className="btn-secondary"
+                  style={{ fontSize: "11px", height: "26px", padding: "0 8px", display: "inline-flex", alignItems: "center", gap: "4px" }}
+                >
+                  <Sparkles size={12} />
+                  <span>{show3DLogic ? "Hide 3D" : "3D Security Vault"}</span>
+                </button>
+              )}
             </div>
 
             {data.logic ? (
@@ -251,6 +298,12 @@ export default function RequestDetailPage({
                 <p style={{ fontSize: "13px", color: "var(--ink-soft)", lineHeight: 1.5 }}>
                   {data.logic.explanation}
                 </p>
+
+                {show3DLogic && (
+                  <div style={{ marginTop: "4px" }}>
+                    <LogicGate3D />
+                  </div>
+                )}
 
                 {data.logic.matched_rules && data.logic.matched_rules.length > 0 && (
                   <div style={{ fontSize: "12px" }}>

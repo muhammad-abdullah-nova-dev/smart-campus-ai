@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import {
   Clock,
   ShieldCheck,
@@ -11,10 +12,84 @@ import {
   CheckCircle2,
   AlertCircle,
   HelpCircle,
+  Sparkles,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { getAIModulesMetadata, runCSPDemo } from "@/lib/api";
 import { AIModulesMetadata } from "@/lib/types";
+
+// Dynamically import 3D AI visualizers (SSR disabled to ensure client-side WebGL stability)
+const NeuralNetwork3D = dynamic(
+  () => import("@/components/NeuralNetwork3D").then((m) => m.NeuralNetwork3D),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        style={{
+          height: "440px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: "#070d18",
+          borderRadius: "var(--radius-lg)",
+          color: "var(--ink-muted)",
+          border: "1px solid var(--border)",
+        }}
+      >
+        <Loader2 size={24} className="animate-spin" style={{ marginRight: "10px", color: "var(--primary)" }} />
+        Loading 3D Synaptic Mesh Architecture...
+      </div>
+    ),
+  }
+);
+
+const LogicGate3D = dynamic(
+  () => import("@/components/LogicGate3D").then((m) => m.LogicGate3D),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        style={{
+          height: "420px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: "#070d18",
+          borderRadius: "var(--radius-lg)",
+          color: "var(--ink-muted)",
+          border: "1px solid var(--border)",
+        }}
+      >
+        <Loader2 size={24} className="animate-spin" style={{ marginRight: "10px", color: "var(--primary)" }} />
+        Loading 3D Holographic Logic Security Vault...
+      </div>
+    ),
+  }
+);
+
+const CSPHypercube3D = dynamic(
+  () => import("@/components/CSPHypercube3D").then((m) => m.CSPHypercube3D),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        style={{
+          height: "440px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: "#070d18",
+          borderRadius: "var(--radius-lg)",
+          color: "var(--ink-muted)",
+          border: "1px solid var(--border)",
+        }}
+      >
+        <Loader2 size={24} className="animate-spin" style={{ marginRight: "10px", color: "var(--primary)" }} />
+        Loading 3D Timetable CSP Hypercube...
+      </div>
+    ),
+  }
+);
 
 export default function AIModulesPage() {
   const [data, setData] = useState<AIModulesMetadata | null>(null);
@@ -101,6 +176,7 @@ export default function AIModulesPage() {
                   backgroundColor: isActive ? "var(--primary-soft)" : "transparent",
                   color: isActive ? "var(--primary)" : "var(--ink-soft)",
                   border: isActive ? "1px solid var(--primary-border)" : "1px solid transparent",
+                  cursor: "pointer",
                 }}
               >
                 <Icon size={15} />
@@ -123,6 +199,21 @@ export default function AIModulesPage() {
             {/* Tab 1: Priority Models */}
             {activeTab === "priority" && (
               <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+                {/* 3D Neural Network Synapse Architecture */}
+                <div className="surface-panel" style={{ padding: "16px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
+                    <div>
+                      <h2 style={{ fontSize: "16px", fontWeight: 700, color: "var(--ink)" }}>
+                        3D Neural Network Synapse Architecture
+                      </h2>
+                      <p style={{ fontSize: "12.5px", color: "var(--ink-soft)" }}>
+                        Interactive 3D visualization of the MLP (7-4-3-4) feedforward network with real-time synaptic pulse propagation.
+                      </p>
+                    </div>
+                  </div>
+                  <NeuralNetwork3D />
+                </div>
+
                 <div className="surface-panel">
                   <h2 style={{ fontSize: "16px", fontWeight: 700, color: "var(--ink)", marginBottom: "4px" }}>
                     Machine Learning Priority Classifiers
@@ -227,6 +318,19 @@ export default function AIModulesPage() {
             {/* Tab 2: Logic Engine */}
             {activeTab === "logic" && (
               <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+                {/* 3D Symbolic Logic Vault */}
+                <div className="surface-panel" style={{ padding: "16px" }}>
+                  <div style={{ marginBottom: "14px" }}>
+                    <h2 style={{ fontSize: "16px", fontWeight: 700, color: "var(--ink)" }}>
+                      3D Holographic Logic Security Vault
+                    </h2>
+                    <p style={{ fontSize: "12.5px", color: "var(--ink-soft)" }}>
+                      Visual representation of First-Order Logic (FOL) Horn-clause policy resolution and laser token evaluation.
+                    </p>
+                  </div>
+                  <LogicGate3D />
+                </div>
+
                 <div className="surface-panel">
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
                     <div>
@@ -290,6 +394,26 @@ export default function AIModulesPage() {
             {/* Tab 3: CSP Scheduler */}
             {activeTab === "csp" && (
               <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+                {/* 3D Timetable CSP Hypercube */}
+                <div className="surface-panel" style={{ padding: "16px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px", flexWrap: "wrap", gap: "10px" }}>
+                    <div>
+                      <h2 style={{ fontSize: "16px", fontWeight: 700, color: "var(--ink)" }}>
+                        3D Multi-Variable CSP Timetable Hypercube
+                      </h2>
+                      <p style={{ fontSize: "12.5px", color: "var(--ink-soft)" }}>
+                        Spatial coordinate matrix (Variables × Slots × Rooms) with dynamic tension cords resolving conflict constraints.
+                      </p>
+                    </div>
+                  </div>
+                  <CSPHypercube3D
+                    assignments={cspResult?.assignments}
+                    status={cspResult?.status}
+                    running={cspRunning}
+                    onRunDemo={handleRunCsp}
+                  />
+                </div>
+
                 <div className="surface-panel">
                   <h2 style={{ fontSize: "16px", fontWeight: 700, color: "var(--ink)", marginBottom: "4px" }}>
                     Constraint Satisfaction Problem (CSP) Solver
