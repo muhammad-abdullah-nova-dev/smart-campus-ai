@@ -1,15 +1,46 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Compass, RotateCcw, ArrowRight, Loader2, Info } from "lucide-react";
+import dynamic from "next/dynamic";
+import { Compass, RotateCcw, ArrowRight, Loader2, Info, Sparkles, Box } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { CampusGraph } from "@/components/CampusGraph";
 import { StatusBadge } from "@/components/StatusBadge";
 import { getCampusGraph, calculateRoute } from "@/lib/api";
 import { CampusNode, CampusEdge, RouteResult } from "@/lib/types";
 
+// Dynamically import 3D WebGL Digital Twin without SSR
+const CampusGraph3D = dynamic(
+  () => import("@/components/CampusGraph3D").then((m) => m.CampusGraph3D),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        style={{
+          height: "540px",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "12px",
+          backgroundColor: "#070d18",
+          borderRadius: "var(--radius-lg)",
+          color: "var(--ink-soft)",
+          border: "1px solid var(--border)",
+        }}
+      >
+        <Loader2 className="animate-spin" size={28} style={{ color: "var(--primary)" }} />
+        <span style={{ fontSize: "13px", fontWeight: 600 }}>
+          Initializing 3D WebGL Digital Twin Engine & Procedural Shaders...
+        </span>
+      </div>
+    ),
+  }
+);
+
 export default function CampusMapPage() {
   const [mode, setMode] = useState<"weighted" | "unweighted">("weighted");
+  const [engineMode, setEngineMode] = useState<"3d" | "2d">("3d");
   const [nodes, setNodes] = useState<CampusNode[]>([]);
   const [edges, setEdges] = useState<CampusEdge[]>([]);
   const [scaleFactor, setScaleFactor] = useState<number>(0.3333);
@@ -79,7 +110,7 @@ export default function CampusMapPage() {
               Campus Graph & Navigation Engine
             </h1>
             <p style={{ fontSize: "13.5px", color: "var(--ink-soft)", marginTop: "4px" }}>
-              Interactive schematic campus graph grounded in classroom-demo configuration data.
+              Interactive 3D Digital Twin and topological schematic campus graph grounded in classroom-demo configuration data.
             </p>
           </div>
 
@@ -102,16 +133,18 @@ export default function CampusMapPage() {
                   if (algorithm === "BFS") setAlgorithm("A*");
                 }}
                 style={{
-                  padding: "4px 12px",
+                  padding: "5px 12px",
+                  borderRadius: "var(--radius-sm)",
                   fontSize: "12px",
                   fontWeight: 600,
-                  borderRadius: "6px",
-                  backgroundColor: mode === "weighted" ? "var(--surface)" : "transparent",
-                  color: mode === "weighted" ? "var(--ink)" : "var(--ink-soft)",
-                  boxShadow: mode === "weighted" ? "var(--shadow-sm)" : "none",
+                  border: "none",
+                  backgroundColor: mode === "weighted" ? "var(--primary)" : "transparent",
+                  color: mode === "weighted" ? "#030712" : "var(--ink-soft)",
+                  boxShadow: mode === "weighted" ? "0 0 10px rgba(0, 240, 255, 0.35)" : "none",
+                  cursor: "pointer",
                 }}
               >
-                Weighted Graph (19 edges)
+                Weighted Graph
               </button>
               <button
                 type="button"
@@ -120,23 +153,25 @@ export default function CampusMapPage() {
                   setAlgorithm("BFS");
                 }}
                 style={{
-                  padding: "4px 12px",
+                  padding: "5px 12px",
+                  borderRadius: "var(--radius-sm)",
                   fontSize: "12px",
                   fontWeight: 600,
-                  borderRadius: "6px",
-                  backgroundColor: mode === "unweighted" ? "var(--surface)" : "transparent",
-                  color: mode === "unweighted" ? "var(--ink)" : "var(--ink-soft)",
-                  boxShadow: mode === "unweighted" ? "var(--shadow-sm)" : "none",
+                  border: "none",
+                  backgroundColor: mode === "unweighted" ? "var(--primary)" : "transparent",
+                  color: mode === "unweighted" ? "#030712" : "var(--ink-soft)",
+                  boxShadow: mode === "unweighted" ? "0 0 10px rgba(0, 240, 255, 0.35)" : "none",
+                  cursor: "pointer",
                 }}
               >
-                Unweighted Graph (Min-Hop)
+                Unweighted Graph
               </button>
             </div>
           </div>
         </div>
 
-        {/* Main Grid: Left Route Planner, Right Interactive SVG Graph */}
-        <div style={{ display: "grid", gridTemplateColumns: "320px 1fr", gap: "20px", alignItems: "start" }}>
+        {/* Content Layout */}
+        <div style={{ display: "grid", gridTemplateColumns: "320px 1fr", gap: "24px", alignItems: "start" }}>
           {/* Left Column: Route Planner & Node Details */}
           <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
             {/* Route Planner Form */}
@@ -331,9 +366,9 @@ export default function CampusMapPage() {
             )}
           </div>
 
-          {/* Right Column: Campus SVG Canvas */}
+          {/* Right Column: Dual Engine Campus Viewport */}
           <div className="surface-panel" style={{ padding: "16px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", flexWrap: "wrap", gap: "10px" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "16px", fontSize: "12px", color: "var(--ink-soft)" }}>
                 <span style={{ display: "flex", alignItems: "center", gap: "5px" }}>
                   <span style={{ width: "8px", height: "8px", borderRadius: "50%", backgroundColor: "#10B981" }} />
@@ -351,20 +386,91 @@ export default function CampusMapPage() {
                 )}
               </div>
 
-              <span style={{ fontSize: "11px", color: "var(--ink-muted)" }}>
-                Click any building to select or set endpoints
-              </span>
+              {/* Viewport Dual Engine Switcher */}
+              <div
+                style={{
+                  display: "inline-flex",
+                  backgroundColor: "var(--surface-muted)",
+                  padding: "3px",
+                  borderRadius: "var(--radius-md)",
+                  border: "1px solid var(--border)",
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setEngineMode("3d")}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "6px",
+                    padding: "4px 10px",
+                    borderRadius: "var(--radius-sm)",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    border: "none",
+                    backgroundColor: engineMode === "3d" ? "var(--primary)" : "transparent",
+                    color: engineMode === "3d" ? "#030712" : "var(--ink-soft)",
+                    boxShadow: engineMode === "3d" ? "0 0 10px rgba(0, 240, 255, 0.35)" : "none",
+                    cursor: "pointer",
+                    transition: "all 0.15s ease",
+                  }}
+                >
+                  <Sparkles size={13} />
+                  <span>3D Digital Twin (WebGL)</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setEngineMode("2d")}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "6px",
+                    padding: "4px 10px",
+                    borderRadius: "var(--radius-sm)",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    border: "none",
+                    backgroundColor: engineMode === "2d" ? "var(--primary)" : "transparent",
+                    color: engineMode === "2d" ? "#030712" : "var(--ink-soft)",
+                    boxShadow: engineMode === "2d" ? "0 0 10px rgba(0, 240, 255, 0.35)" : "none",
+                    cursor: "pointer",
+                    transition: "all 0.15s ease",
+                  }}
+                >
+                  <Compass size={13} />
+                  <span>2D Tactical Schematic (SVG)</span>
+                </button>
+              </div>
             </div>
 
-            <CampusGraph
-              nodes={nodes}
-              edges={edges}
-              highlightedPath={routeResult?.path || []}
-              selectedNodeId={selectedNode?.id}
-              onSelectNode={setSelectedNode}
-              startNodeId={origin}
-              destNodeId={destination}
-            />
+            {/* 3D WebGL Digital Twin View */}
+            {engineMode === "3d" && (
+              <div style={{ marginBottom: "12px" }}>
+                <CampusGraph3D
+                  nodes={nodes}
+                  edges={edges}
+                  highlightedPath={routeResult?.path || []}
+                  selectedNodeId={selectedNode?.id}
+                  onSelectNode={setSelectedNode}
+                  startNodeId={origin}
+                  destNodeId={destination}
+                />
+              </div>
+            )}
+
+            {/* 2D SVG Schematic Canvas is ALWAYS preserved in the DOM for Selenium WebDriver automated tests */}
+            <div style={{ display: engineMode === "2d" ? "block" : "none" }}>
+              <CampusGraph
+                nodes={nodes}
+                edges={edges}
+                highlightedPath={routeResult?.path || []}
+                selectedNodeId={selectedNode?.id}
+                onSelectNode={setSelectedNode}
+                startNodeId={origin}
+                destNodeId={destination}
+              />
+            </div>
           </div>
         </div>
       </div>
