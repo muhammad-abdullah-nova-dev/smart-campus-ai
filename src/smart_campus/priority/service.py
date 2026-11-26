@@ -63,9 +63,9 @@ class PriorityService:
             "eligibility_signal_score",
         ]
 
-        X = df[feature_cols].values
-        y_multiclass = df["priority_label"].values
-        y_binary = df["urgent_binary"].values
+        X = df[feature_cols].to_numpy(dtype=np.float64)
+        y_multiclass = np.asarray(df["priority_label"].tolist(), dtype=str)
+        y_binary = df["urgent_binary"].to_numpy(dtype=np.int64)
 
         # Stratified train/test split (80% train, 20% test)
         (

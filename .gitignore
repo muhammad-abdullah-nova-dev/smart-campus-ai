@@ -16,6 +16,9 @@ ENV/
 .coverage
 htmlcov/
 .tox/
+reports/
+report/screenshots/test_failures/*.png
+Smart_Campus_AI_Project_Submission.zip
 
 # Streamlit local state
 .streamlit/

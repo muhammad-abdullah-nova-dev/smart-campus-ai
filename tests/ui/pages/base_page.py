@@ -103,6 +103,7 @@ class BasePage:
         select_element = self.find_visible(locator, timeout)
 
         def option_is_present(driver: Any) -> Any:
+            """Return the matching <option> element once populated in the select dropdown."""
             opts = select_element.find_elements(By.CSS_SELECTOR, f"option[value='{value}']")
             return opts[0] if opts else False
 

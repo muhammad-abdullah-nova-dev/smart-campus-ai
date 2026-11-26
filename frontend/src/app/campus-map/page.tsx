@@ -90,12 +90,9 @@ const DEFAULT_EDGES: CampusEdge[] = [
 export default function CampusMapPage() {
   const [mode, setMode] = useState<"weighted" | "unweighted">("weighted");
   const [engineMode, setEngineMode] = useState<"3d" | "2d">("3d");
-  const [nodes, setNodes] = useState<CampusNode[]>([]);
-  const [edges, setEdges] = useState<CampusEdge[]>([]);
   const [nodes, setNodes] = useState<CampusNode[]>(DEFAULT_NODES);
   const [edges, setEdges] = useState<CampusEdge[]>(DEFAULT_EDGES);
   const [scaleFactor, setScaleFactor] = useState<number>(0.3333);
-  const [loading, setLoading] = useState(true);
   const [loading, setLoading] = useState(false);
 
   // Route Planning State
@@ -112,8 +109,6 @@ export default function CampusMapPage() {
     setLoading(true);
     getCampusGraph(targetMode)
       .then((g) => {
-        setNodes(g.nodes || []);
-        setEdges(g.edges || []);
         if (g.nodes && g.nodes.length > 0) setNodes(g.nodes);
         if (g.edges && g.edges.length > 0) setEdges(g.edges);
         if (g.scale_factor) setScaleFactor(g.scale_factor);
@@ -180,7 +175,7 @@ export default function CampusMapPage() {
               <h1
                 style={{
                   fontSize: "24px",
-                  fontWe34ight: 700,
+                  fontWeight: 700,
                   color: "var(--ink)",
                   letterSpacing: "-0.4px",
                   margin: 0,
