@@ -29,7 +29,7 @@ function NewRequestForm() {
   const [resourceType, setResourceType] = useState("equipment");
   const [courseId, setCourseId] = useState("");
   const [program, setProgram] = useState("CS");
-  const [requestedSlot, setRequestedSlot] = useState("Morning_Slot_1");
+  const [requestedSlot, setRequestedSlot] = useState("S1");
   const [origin, setOrigin] = useState("Main_Gate");
   const [destination, setDestination] = useState("Library");
   const [routeGuidance, setRouteGuidance] = useState(true);
@@ -113,7 +113,7 @@ function NewRequestForm() {
       setRole("Instructor");
       setRequestedAction("reserve");
       setResourceType("seminar_hall");
-      setRequestedSlot("Morning_Slot_1");
+      setRequestedSlot("S1");
       setRequiresAllocation(true);
       setRouteGuidance(false);
     } else if (presetName === "full_service") {
@@ -124,7 +124,7 @@ function NewRequestForm() {
       setResourceType("seminar_hall");
       setOrigin("Main_Gate");
       setDestination("Seminar_Room");
-      setRequestedSlot("Morning_Slot_1");
+      setRequestedSlot("S1");
       setSeverity("high");
       setRequiresAllocation(true);
       setRouteGuidance(true);
@@ -389,6 +389,7 @@ function NewRequestForm() {
                 </div>
 
                 {(requestType === "Booking_or_Scheduling" ||
+                  requestType === "Urgent_Service_Request" ||
                   requestType === "Full_Service_Request") && (
                   <>
                     <div className="form-group">
@@ -398,10 +399,10 @@ function NewRequestForm() {
                         value={requestedSlot}
                         onChange={(e) => setRequestedSlot(e.target.value)}
                       >
-                        <option value="Morning_Slot_1">Morning Slot 1 (09:00 - 10:30)</option>
-                        <option value="Morning_Slot_2">Morning Slot 2 (10:45 - 12:15)</option>
-                        <option value="Afternoon_Slot_1">Afternoon Slot 1 (13:30 - 15:00)</option>
-                        <option value="Afternoon_Slot_2">Afternoon Slot 2 (15:15 - 16:45)</option>
+                        <option value="S1">Slot S1 (09:00 - 10:00)</option>
+                        <option value="S2">Slot S2 (10:00 - 11:00)</option>
+                        <option value="S3">Slot S3 (11:00 - 12:00)</option>
+                        <option value="S4">Slot S4 (12:00 - 13:00)</option>
                       </select>
                     </div>
 

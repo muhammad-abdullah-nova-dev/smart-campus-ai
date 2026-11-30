@@ -5,7 +5,10 @@
   "demo_users": [
     {"user_id": "demo-student-01", "role": "Student", "active": true, "program": "SE", "enrolled_courses": ["AI101"], "completed_prerequisites": ["PRG101", "MATH101"]},
     {"user_id": "demo-instructor-01", "role": "Instructor", "active": true, "program": "CS", "enrolled_courses": [], "completed_prerequisites": []},
-    {"user_id": "demo-staff-01", "role": "Staff", "active": true, "program": "Operations", "enrolled_courses": [], "completed_prerequisites": []}
+    {"user_id": "demo-staff-01", "role": "Staff", "active": true, "program": "Operations", "enrolled_courses": [], "completed_prerequisites": []},
+    {"user_id": "U-1001", "role": "Student", "active": true, "program": "CS", "enrolled_courses": ["AI101"], "completed_prerequisites": ["PRG101", "MATH101"]},
+    {"user_id": "U-1002", "role": "Instructor", "active": true, "program": "CS", "enrolled_courses": [], "completed_prerequisites": []},
+    {"user_id": "U-1003", "role": "Staff", "active": true, "program": "Operations", "enrolled_courses": [], "completed_prerequisites": []}
   ],
   "permissions": [
     {"rule_id": "L-001", "role": "Student", "action": "check_course_eligibility", "resource_type": "course", "effect": "allow", "reason": "Students may check their own course eligibility in this demo."},
@@ -19,7 +22,24 @@
     {"rule_id": "L-030", "role": "Student", "action": "request_urgent_service", "resource_type": "campus_service", "effect": "allow", "reason": "Students may request urgent service; triage and assignment are still separately validated."},
     {"rule_id": "L-031", "role": "Instructor", "action": "request_urgent_service", "resource_type": "campus_service", "effect": "allow", "reason": "Instructors may request urgent service in this demo."},
     {"rule_id": "L-032", "role": "Staff", "action": "request_urgent_service", "resource_type": "campus_service", "effect": "allow", "reason": "Staff may request urgent service in this demo."},
-    {"rule_id": "L-040", "role": "Student", "action": "access", "resource_type": "public_area", "effect": "allow", "reason": "Public campus area access is permitted in this demo."}
+    {"rule_id": "L-040", "role": "Student", "action": "access", "resource_type": "public_area", "effect": "allow", "reason": "Public campus area access is permitted in this demo."},
+    {"rule_id": "L-041", "role": "Student", "action": "access", "resource_type": "library", "effect": "allow", "reason": "Students are authorized to access the campus library."},
+    {"rule_id": "L-042", "role": "Instructor", "action": "access", "resource_type": "library", "effect": "allow", "reason": "Instructors are authorized to access the campus library."},
+    {"rule_id": "L-043", "role": "Staff", "action": "access", "resource_type": "library", "effect": "allow", "reason": "Staff are authorized to access the campus library."},
+    {"rule_id": "L-050", "role": "Student", "action": "borrow", "resource_type": "equipment", "effect": "allow", "reason": "Students are permitted to borrow standard academic equipment."},
+    {"rule_id": "L-051", "role": "Instructor", "action": "borrow", "resource_type": "equipment", "effect": "allow", "reason": "Instructors are permitted to borrow equipment."},
+    {"rule_id": "L-060", "role": "Instructor", "action": "reserve", "resource_type": "seminar_hall", "effect": "allow", "reason": "Instructors are authorized to reserve the seminar hall."},
+    {"rule_id": "L-061", "role": "Instructor", "action": "book", "resource_type": "seminar_hall", "effect": "allow", "reason": "Instructors are authorized to book the seminar hall."},
+    {"rule_id": "L-062", "role": "Instructor", "action": "reserve", "resource_type": "seminar_room", "effect": "allow", "reason": "Instructors are authorized to reserve the seminar room."},
+    {"rule_id": "L-063", "role": "Instructor", "action": "book", "resource_type": "seminar_room", "effect": "allow", "reason": "Instructors are authorized to book the seminar room."},
+    {"rule_id": "L-070", "role": "Instructor", "action": "reserve", "resource_type": "classroom", "effect": "allow", "reason": "Instructors are authorized to reserve classrooms."},
+    {"rule_id": "L-071", "role": "Instructor", "action": "book", "resource_type": "classroom", "effect": "allow", "reason": "Instructors are authorized to book classrooms."},
+    {"rule_id": "L-072", "role": "Staff", "action": "reserve", "resource_type": "classroom", "effect": "allow", "reason": "Staff are authorized to reserve classrooms for university operations."},
+    {"rule_id": "L-073", "role": "Staff", "action": "book", "resource_type": "classroom", "effect": "allow", "reason": "Staff are authorized to book classrooms for university operations."},
+    {"rule_id": "L-074", "role": "Student", "action": "reserve", "resource_type": "classroom", "effect": "allow", "reason": "Students are permitted to reserve classrooms for academic activities."},
+    {"rule_id": "L-075", "role": "Student", "action": "book", "resource_type": "classroom", "effect": "allow", "reason": "Students are permitted to book classrooms for academic activities."},
+    {"rule_id": "L-080", "role": "Student", "action": "reserve", "resource_type": "study_room", "effect": "allow", "reason": "Students may reserve study rooms."},
+    {"rule_id": "L-090", "role": "Student", "action": "admin_access", "resource_type": "server_room", "effect": "deny", "reason": "Students are strictly prohibited from administrative server room access."}
   ],
   "courses": [
     {"course_id": "AI101", "required_programs": ["CS", "SE"], "prerequisites": ["PRG101", "MATH101"]},

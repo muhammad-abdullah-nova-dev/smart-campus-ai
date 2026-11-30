@@ -217,6 +217,22 @@ def submit_service_request(request_data: Dict[str, Any]) -> Dict[str, Any]:
     final_response = services.router.execute(normalized)
     response_dict = final_response.to_dict()
 
+    # Ensure frontend contract compatibility (route -> navigation, assignment -> csp)
+    if "route" in response_dict and "navigation" not in response_dict:
+        response_dict["navigation"] = response_dict["route"]
+    if "assignment" in response_dict and "csp" not in response_dict:
+        response_dict["csp"] = response_dict["assignment"]
+        # Format assignments for frontend display if needed
+        if response_dict["csp"] and "assignments" in response_dict["csp"]:
+            formatted_assignments = []
+            for item in response_dict["csp"]["assignments"]:
+                formatted_assignments.append({
+                    "variable": item.get("variable", "BOOKING"),
+                    "resource": item.get("display_name", item.get("resource_id", "Resource")),
+                    "slot": item.get("slot_id", item.get("assigned_slot", "Slot")),
+                })
+            response_dict["csp"]["assignments"] = formatted_assignments
+
     # Prepend to session history
     services.history.insert(0, {
         "request_id": response_dict["request_id"],

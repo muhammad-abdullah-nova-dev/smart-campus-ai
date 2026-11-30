@@ -31,7 +31,20 @@ class CSPScheduler:
     def schedule_booking(self, request: NormalizedRequest) -> AssignmentResult:
         """Allocate a resource and slot for a single validated user booking request."""
         target_type = (request.resource_type or "").strip().lower()
-        requested_slot = request.requested_slot.strip() if request.requested_slot else None
+        raw_slot = request.requested_slot.strip() if request.requested_slot else None
+        
+        # Map friendly UI slot names to canonical slot IDs
+        slot_map = {
+            "morning_slot_1": "S1",
+            "morning_slot_2": "S2",
+            "afternoon_slot_1": "S3",
+            "afternoon_slot_2": "S4",
+            "09:00-10:00": "S1",
+            "10:00-11:00": "S2",
+            "11:00-12:00": "S3",
+            "12:00-13:00": "S4",
+        }
+        requested_slot = slot_map.get(raw_slot.lower(), raw_slot) if raw_slot else None
 
         resources = self.resource_data.get("resources", [])
         existing_bookings = self.resource_data.get("existing_bookings", [])

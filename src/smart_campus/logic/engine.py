@@ -64,12 +64,12 @@ class KnowledgeBase:
                     missing_facts=[],
                 )
 
-        # 4. Handle Course Eligibility Checks
-        is_eligibility_req = (
-            request.request_type == RequestType.ELIGIBILITY_CHECK
-            or request.requested_action == "check_course_eligibility"
+        # 4. Handle Course Eligibility Checks vs General Resource Access Checks
+        is_course_eligibility = (
+            request.requested_action == "check_course_eligibility"
+            or (request.request_type == RequestType.ELIGIBILITY_CHECK and (request.course_id or request.resource_type == "course"))
         )
-        if is_eligibility_req:
+        if is_course_eligibility:
             return self._evaluate_course_eligibility(request, user_fact, facts_used)
 
         # 5. Handle General Resource Access / Booking / Service Authorization
