@@ -2,7 +2,7 @@ name: Smart Campus - Automated Test Suite (Unit & Selenium UI)
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [ main, develop, 'fixes/**', 'feature/**' ]
   pull_request:
     branches: [ main, develop ]
 
@@ -105,7 +105,8 @@ jobs:
 
       - name: Execute Selenium WebDriver UI Tests
         env:
-          HEADLESS: "true"
+          HEADED: ""
+          PACE: "0"
           BASE_URL: "http://localhost:3001"
           FRONTEND_URL: "http://localhost:3001"
         run: |
