@@ -45,8 +45,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-PROJECT_ROOT = Path(__file__).resolve().parent
-
 # Global service container initialized on startup
 class SystemServices:
     """Container holding singletons of all Smart Campus AI domain services."""
@@ -329,7 +327,6 @@ def get_ai_modules_metadata() -> Dict[str, Any]:
 def run_csp_demo(payload: CSPDemoRequest) -> Dict[str, Any]:
     """Execute the multi-variable G1-G6 activity scheduling demonstration."""
     services = get_services()
-    from smart_campus.csp.scheduler import CSPScheduler
     scheduler = CSPScheduler(services.resources_config)
     res = scheduler.solve_multi_variable_problem(
         services.csp_demo_config,

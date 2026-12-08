@@ -97,7 +97,10 @@ def app_servers(base_url: str, api_url: str) -> Generator[None, None, None]:
 def driver(app_servers: None) -> Generator[webdriver.Chrome, None, None]:
     """Initialize and yield a headless Chrome WebDriver instance with automatic cleanup."""
     options = Options()
-    options.add_argument("--headless=new")
+    if os.environ.get("HEADED", "").lower() in ("1", "true", "yes"):
+        pass  # visible browser window for live demonstration
+    else:
+        options.add_argument("--headless=new")
     options.add_argument("--window-size=1440,960")
     options.add_argument("--disable-gpu")
     options.add_argument("--no-sandbox")
@@ -106,6 +109,7 @@ def driver(app_servers: None) -> Generator[webdriver.Chrome, None, None]:
 
     driver_instance = webdriver.Chrome(options=options)
     driver_instance.implicitly_wait(0)  # Use explicit waits exclusively in POM
+    driver_instance.set_script_timeout(30)  # Allow up to 30s for JS execution (3D canvas safety)
 
     yield driver_instance
 

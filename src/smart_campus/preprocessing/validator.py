@@ -143,9 +143,27 @@ class RequestPreprocessor:
         u_id = raw.get("user_id")
         user_id = str(u_id).strip() if u_id and str(u_id).strip() else "demo-user"
 
-        # 9. Routing and conditional flags
-        route_guidance = bool(raw.get("route_guidance_required", False))
-        requires_allocation = bool(raw.get("requires_allocation", False))
+        # 9. Routing and conditional flags (strict boolean parsing, same policy as time_sensitivity)
+        def _parse_bool(value: Any, field_name: str) -> bool:
+            """Convert a raw flag value into a strict boolean, rejecting ambiguous strings."""
+            if isinstance(value, bool):
+                return value
+            if isinstance(value, (int, float)) and value in (0, 1):
+                return bool(value)
+            if isinstance(value, str):
+                lowered = value.strip().lower()
+                if lowered in ("true", "1", "yes"):
+                    return True
+                if lowered in ("false", "0", "no", "", "none"):
+                    return False
+            raise ValidationError(
+                f"Field '{field_name}' must be a boolean, got '{value}'.",
+                code=ErrorCode.INVALID_ENUM,
+                field=field_name,
+            )
+
+        route_guidance = _parse_bool(raw.get("route_guidance_required", False), "route_guidance_required")
+        requires_allocation = _parse_bool(raw.get("requires_allocation", False), "requires_allocation")
 
         origin = str(raw["origin"]).strip() if raw.get("origin") else None
         destination = str(raw["destination"]).strip() if raw.get("destination") else None
