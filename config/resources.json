@@ -12,7 +12,7 @@
     {"resource_id": "EXAM_HALL_A", "resource_type": "exam_hall", "display_name": "Exam Hall A", "campus_node": "Exam_Hall", "capacity": 120, "available_slots": ["S1", "S2"]},
     {"resource_id": "SEMINAR_ROOM_A", "resource_type": "seminar_room", "display_name": "Seminar Room A", "campus_node": "Seminar_Room", "capacity": 40, "available_slots": ["S1", "S2", "S3", "S4"]},
     {"resource_id": "SEMINAR_HALL_A", "resource_type": "seminar_hall", "display_name": "Seminar Hall A", "campus_node": "Seminar_Room", "capacity": 60, "available_slots": ["S1", "S2", "S3", "S4"]},
-    {"resource_id": "CLASSROOM_A", "resource_type": "classroom", "display_name": "Classroom A", "campus_node": "Administration", "capacity": 35, "available_slots": ["S1", "S2", "S3", "S4"]},
+    {"resource_id": "CLASSROOM_A", "resource_type": "classroom", "display_name": "Classroom A", "campus_node": "Admin_Block", "capacity": 35, "available_slots": ["S1", "S2", "S3", "S4"]},
     {"resource_id": "AI_LAB_A", "resource_type": "ai_lab", "display_name": "AI Lab A", "campus_node": "AI_Lab", "capacity": 30, "available_slots": ["S1", "S3"]}
   ],
   "existing_bookings": [

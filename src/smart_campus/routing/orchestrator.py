@@ -129,16 +129,14 @@ class RequestRouter:
                     routing_decisions.append("CSP skipped: Request does not require allocation.")
 
             # Step 3: Route guidance if requested
-            self._handle_conditional_route(
+            route_res = self._execute_search_if_applicable(
                 request=request,
                 assignment_res=assignment_res,
                 use_weighted=use_weighted_search,
                 preferred_algo=preferred_search_algo,
                 modules_executed=modules_executed,
                 routing_decisions=routing_decisions,
-                route_container=[route_res],
             )
-            route_res = route_container_val(route_res, routing_decisions, modules_executed)
 
         # -------------------------------------------------------------
         # PIPELINE 4: Urgent_Service_Request
@@ -290,34 +288,3 @@ class RequestRouter:
             use_weighted=use_weighted,
             preferred_algorithm=preferred_algo,
         )
-
-    def _handle_conditional_route(
-        self,
-        request: NormalizedRequest,
-        assignment_res: Optional[AssignmentResult],
-        use_weighted: bool,
-        preferred_algo: Optional[str],
-        modules_executed: List[str],
-        routing_decisions: List[str],
-        route_container: List[Optional[RouteResult]],
-    ) -> None:
-        """Route helper for conditional branching."""
-        res = self._execute_search_if_applicable(
-            request=request,
-            assignment_res=assignment_res,
-            use_weighted=use_weighted,
-            preferred_algo=preferred_algo,
-            modules_executed=modules_executed,
-            routing_decisions=routing_decisions,
-        )
-        route_container[0] = res
-
-
-def route_container_val(
-    route_res: Optional[RouteResult],
-    routing_decisions: List[str],
-    modules_executed: List[str],
-) -> Optional[RouteResult]:
-    """Helper returning route result or none while maintaining docstring compliance."""
-    # This helper is used when storing extracted route results
-    return route_res

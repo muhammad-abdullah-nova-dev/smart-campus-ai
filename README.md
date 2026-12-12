@@ -1,192 +1,368 @@
-# Smart Campus AI Decision Support & Automation System
-**Fall 2026 AI Capstone Implementation & Submission Package**
+<div align="center">
 
-An enterprise-grade, explainable campus decision-support and workflow automation platform integrating four classical and modern Artificial Intelligence methodologies into a unified, fail-closed operational pipeline:
+<img src="assets/master_ai_diagram.png" alt="Smart Campus AI Architecture" width="860"/>
 
-1. **Machine Learning Priority Triage**: Artificial Neural Networks (Single-Layer Perceptron baseline and Multi-Layer Perceptron operational classifier).
-2. **First-Order Symbolic Logic & Knowledge Base**: Fail-closed entitlement and campus security rule engine.
-3. **Constraint Satisfaction Problem (CSP) Solver**: Multi-variable timetable scheduler implementing MRV, Degree tie-break, LCV, and Forward Checking.
-4. **Campus Graph Pathfinding**: Navigation engine implementing Breadth-First Search (BFS), Uniform-Cost Search (UCS), and A* Search with scaled admissible Euclidean heuristics.
+# Smart Campus AI — Decision Support & Automation System
+
+[![CI](https://github.com/muhammad-abdullah-nova-dev/smart-campus-ai/actions/workflows/ui_tests.yml/badge.svg)](https://github.com/muhammad-abdullah-nova-dev/smart-campus-ai/actions/workflows/ui_tests.yml)
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=next.js&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688?logo=fastapi&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-66%20passing-22c55e)
+![Docstrings](https://img.shields.io/badge/Docstrings-100%25-22c55e)
+![License](https://img.shields.io/badge/License-MIT-blue)
+
+A full-stack, explainable AI platform that routes campus service requests through a **fail-closed pipeline of four genuine AI engines** — Neural Networks, First-Order Logic, Constraint Satisfaction, and Heuristic Search — and returns a fully auditable decision with rule traces, allocation results, and an optimal navigation path.
+
+[Quickstart](#3-quickstart--running-locally) · [Architecture](#1-system-architecture--ai-invariants) · [API Docs](http://127.0.0.1:8000/docs) · [Test Suite](#5-automated-testing--quality-verification)
+
+</div>
+
+---
+
+## Table of Contents
+
+- [What It Does](#what-it-does)
+- [The Four AI Engines](#the-four-ai-engines)
+- [Architecture & Invariants](#1-system-architecture--ai-invariants)
+- [Tech Stack & Directory Structure](#2-technology-stack--directory-structure)
+- [Quickstart](#3-quickstart--running-locally)
+- [Web Interface](#4-web-interface-views)
+- [API Reference](#api-reference)
+- [Testing](#5-automated-testing--quality-verification)
+- [By the Numbers](#by-the-numbers)
+- [Bugs Fixed](#bugs-fixed)
+
+---
+
+## What It Does
+
+A student or instructor submits a **structured campus service request** — book a room, check course eligibility, navigate to a building, or raise an urgent service ticket. The system:
+
+1. **Validates and normalizes** the request (type, role, fields, campus node existence)
+2. **Routes it** to exactly the right AI pipeline based on request type
+3. **Triages urgency** with a neural network (triage only — never authorization)
+4. **Checks eligibility and permission** with a First-Order Logic rule engine (fail-closed)
+5. **Allocates a resource** with a CSP solver if booking is required and allowed
+6. **Finds the optimal route** to the destination with A* / BFS / UCS
+7. **Returns one explainable response** — modules executed, rules matched, path found, reason for any denial
+
+---
+
+## The Four AI Engines
+
+<table>
+<thead>
+<tr>
+<th>Engine</th>
+<th>Method</th>
+<th>What it decides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🧠 <strong>ANN Priority</strong></td>
+<td>Perceptron baseline (binary urgent/not) + MLP <code>(4,3)</code> hidden layers, 4-class (Urgent / High / Normal / Low). Trained on 1,200 synthetic samples with deterministic seed.</td>
+<td>Operational urgency triage <strong>only</strong> — never authorization or eligibility</td>
+</tr>
+<tr>
+<td>🔐 <strong>Logic / KB</strong></td>
+<td>First-Order Logic rule engine — 28 configurable policy rules, user facts, course prerequisite facts, fail-closed default (missing rule = DENIED)</td>
+<td>Role authorization, course eligibility, resource access — the <strong>gate before CSP</strong></td>
+</tr>
+<tr>
+<td>📅 <strong>CSP Scheduler</strong></td>
+<td>Backtracking search with MRV + Degree tie-break + LCV + Forward Checking. Solves single-booking allocation and the G1–G6 6-variable timetable demo.</td>
+<td>Room/slot assignment subject to domain, conflict, and precedence constraints</td>
+</tr>
+<tr>
+<td>🗺️ <strong>Navigation</strong></td>
+<td>BFS (unweighted min-hop), UCS (weighted least-cost), A* with admissible scaled Euclidean heuristic (<code>scale = min(w/‖edge‖) ≈ 0.333</code>, proven <code>h ≤ h*</code>)</td>
+<td>Optimal campus pathfinding across 13 landmarks and 19 road links</td>
+</tr>
+</tbody>
+</table>
 
 ---
 
 ## 1. System Architecture & AI Invariants
-
-The platform adheres to strict architectural boundaries ensuring safety, explainability, and determinism:
 
 ```
 [ Incoming Request Payload ]
             │
             ▼
 ┌────────────────────────────────────────┐
-│  Request Preprocessor & Normalizer     │ ── Validates JSON schema & sets defaults
+│  Request Preprocessor & Normalizer     │  validates JSON, normalizes enums,
+│                                        │  enforces per-type required fields
 └────────────────────────────────────────┘
             │
             ▼
 ┌────────────────────────────────────────┐
-│  Request Router (Dispatch Controller)  │ ── Determines exact sub-pipeline
+│  Request Router (Dispatch Controller)  │  maps request_type → pipeline
 └────────────────────────────────────────┘
-            │
-   ┌────────┴────────────────────────┬─────────────────────────┬────────────────────────┐
-   ▼                                 ▼                         ▼                        ▼
-[Navigation_Only]           [Eligibility_Check]      [Booking_or_Scheduling]   [Urgent / Full Service]
-   │                                 │                         │                        │
-   │                                 ▼                         ▼                        ▼
-   │                            ┌─────────┐               ┌─────────┐              ┌─────────┐
-   │                            │ Logic/KB│               │ Logic/KB│              │ANN Prior│
-   │                            └─────────┘               └─────────┘              └────┬────┘
-   │                                                           │                        │ (Triage Only)
-   │                                                    (Fail-Closed Gate)              ▼
-   │                                                      [If ALLOWED]             ┌─────────┐
-   │                                                           │                   │ Logic/KB│
-   │                                                           ▼                   └────┬────┘
-   │                                                      ┌─────────┐                   │ [If ALLOWED]
-   │                                                      │CSP Alloc│                   ▼
-   │                                                      └─────────┘              ┌─────────┐
-   │                                                           │                   │CSP Alloc│
-   │                                                           ▼                   └────┬────┘
-   ▼                                                           ▼                        ▼
-┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  Campus Graph Pathfinding (BFS unweighted / A* scaled Euclidean / UCS fallback)        │
-└────────────────────────────────────────────────────────────────────────────────────────┘
+      │           │            │               │               │
+      ▼           ▼            ▼               ▼               ▼
+ Navigation   Eligibility   Booking/      Urgent          Full Service
+   Only        Check       Scheduling     Service         (all 4 engines)
+      │           │            │               │               │
+      │           ▼            ▼               ▼               ▼
+      │      ┌─────────┐  ┌─────────┐    ┌─────────┐    ┌─────────┐
+      │      │Logic/KB │  │Logic/KB │    │ANN Triage│   │ANN Triage│
+      │      └────┬────┘  └────┬────┘    └────┬─────┘   └────┬─────┘
+      │           │        ALLOWED?            ▼              ▼
+      │           │      ┌──────┴──┐      ┌─────────┐   ┌─────────┐
+      │           │      │   CSP   │      │Logic/KB │   │Logic/KB │
+      │           │      │Scheduler│      └────┬────┘   └────┬────┘
+      │           │      └────┬────┘       ALLOWED?      ALLOWED?
+      ▼           ▼           ▼               ▼               ▼
+  ┌──────────────────────────────────────────────────────────────┐
+  │  Campus Graph Pathfinding  ( BFS · UCS · A* )                │
+  └──────────────────────────────────────────────────────────────┘
             │
             ▼
 ┌────────────────────────────────────────┐
-│  Response Synthesizer & Aggregator     │ ── Produces unified audit trace & response
+│  Response Aggregator                   │  merges all results → one
+│                                        │  explainable FinalResponse
 └────────────────────────────────────────┘
 ```
 
-### Core Invariants Enforced by Architecture
-- **ANN Never Authorizes**: The neural network classifies operational urgency only. It cannot grant permissions, bypass rules, or alter access rights.
-- **Fail-Closed Logic Gate Before CSP**: The CSP allocation engine is only invoked if the First-Order Logic engine returns `ALLOWED`. Missing permissions or rule failures result in `DENIED` with no resource allocated.
-- **Strict Heuristic Search**: Unweighted campus routing uses Breadth-First Search (BFS). Weighted routing uses A* Search with an admissible scaled Euclidean distance heuristic ($h \le h^*$, scale factor $= 0.333$), backed by Uniform-Cost Search (UCS) fallback.
-- **Genuine CSP Heuristics**: Constraint satisfaction uses Minimum Remaining Values (MRV), Degree tie-breaking, Least Constraining Value (LCV), and Forward Checking domain pruning.
+### Core Invariants
+
+| # | Invariant | Enforced by |
+|---|---|---|
+| 1 | **ANN never authorizes** — the neural net classifies urgency only; it cannot grant permissions or bypass rules | `RequestRouter` never feeds ANN label to the logic gate |
+| 2 | **Fail-closed gate before CSP** — CSP runs only when `Logic = ALLOWED` **and** `requires_allocation = true` | `orchestrator.py` allocation gate condition |
+| 3 | **Admissible A\*** — `h(n) = scale × Euclidean(n, goal)`, `scale = min(w/‖edge‖)` ⟹ `h ≤ h*` | `graph.compute_heuristic_scale_factor()` |
+| 4 | **Module/result consistency** — a result field is non-null iff its module appears in `modules_executed` | `ResponseAggregator.build()` |
+| 5 | **Determinism** — fixed seeds (42), sorted neighbor expansion, deterministic LCV/MRV ordering | All modules |
 
 ---
 
 ## 2. Technology Stack & Directory Structure
 
-- **Core AI Engine**: Python 3.11+, NumPy, scikit-learn, Pydantic, pytest.
-- **Backend API Adapter**: FastAPI, Uvicorn (thin, decoupled HTTP boundary).
-- **Primary Web Interface**: Next.js 15.1.7 App Router, React 19, TypeScript 5, Lucide React, Tailwind CSS / Vanilla tokens.
-- **Secondary Developer UI**: Streamlit 1.30+ (optional interactive debugging).
-- **Documentation & Reports**: Automated DOCX/PDF reporting, Selenium automated screenshot capture, AST docstring audit.
+| Layer | Technology |
+|---|---|
+| Core AI Engine | Python 3.11 · scikit-learn · NumPy · pandas |
+| Backend API | FastAPI · Uvicorn (port 8000) |
+| Primary UI | Next.js 15 App Router · React 19 · TypeScript 5 · Three.js (3D WebGL) |
+| Dev / Debug UI | Streamlit (port 8501) |
+| Testing | pytest · Selenium WebDriver · Page Object Model |
+| CI/CD | GitHub Actions (Ubuntu · Chrome headless) |
+| Reports | Auto-generated DOCX/PDF · JUnit XML · Excel exports |
 
 ```
-Smart_Campus_AI_Implementation_Documentation_Pack/
+smart-campus-ai/
 ├── src/smart_campus/           # Core Python AI Engine
-│   ├── domain/                 # Domain entities, Enums, and Pydantic schemas
-│   ├── config/                 # Configuration loaders (policies, graph, problem)
-│   ├── preprocessing/          # Request validation and normalization
-│   ├── priority/               # Perceptron baseline & MLP operational classifier
-│   ├── logic/                  # First-Order Logic engine, facts, and rules
-│   ├── csp/                    # Constraint satisfaction engine (MRV, Degree, LCV, FC)
-│   ├── navigation/             # Graph model, BFS, UCS, and A* pathfinding
-│   ├── response/               # Response synthesizer & invariant validation
-│   └── routing/                # Request router and pipeline orchestrator
-├── frontend/                   # Premium Next.js App Router Web Interface
-│   ├── src/app/                # App Router pages (/ , /requests/new, /history, etc.)
-│   ├── src/components/         # Reusable design system UI components
-│   └── src/lib/                # API client, types, and BFF proxy
-├── config/                     # Editable JSON configuration (campus graph, policies)
-├── contracts/                  # Formal JSON schemas for requests and responses
-├── data/                       # Synthetic priority training dataset & metadata
-├── report/                     # DOCX/PDF reports and high-resolution screenshots
-├── scripts/                    # Packaging, test, report generation, and screenshot scripts
-├── tests/                      # 39 automated unit, integration, and invariant tests
-├── api.py                      # Thin FastAPI backend adapter (Port 8000)
-├── app.py                      # Secondary Streamlit interface
-├── IMPLEMENTATION_CHECKLIST.md # Traceability checklist
-└── requirements.txt            # Python dependencies
+│   ├── domain/                 # Enums, dataclass models, errors
+│   ├── config/                 # JSON configuration loaders + validation
+│   ├── preprocessing/          # Request validator + 7-feature ANN encoder
+│   ├── priority/               # Perceptron + MLP + synthetic data generator
+│   ├── logic/                  # First-Order Logic engine + FactStore
+│   ├── csp/                    # CSP solver (MRV · Degree · LCV · FC)
+│   ├── navigation/             # CampusGraph · BFS · UCS · A*
+│   ├── response/               # Response aggregator + status derivation
+│   └── routing/                # Request router / pipeline orchestrator
+├── frontend/                   # Next.js 15 App Router web interface
+│   ├── src/app/                # 7 routes (overview, new request, detail, history, map, modules, settings)
+│   ├── src/components/         # 3D WebGL components, pipeline diagram, command palette
+│   └── src/lib/                # API client, TypeScript types, campus 3D builders
+├── config/                     # Editable JSON (graphs, policies, resources, CSP problem)
+├── contracts/                  # JSON Schema contracts for request + response
+├── data/                       # Synthetic priority training dataset (1,200 rows)
+├── tests/                      # 66 automated tests
+│   ├── test_*.py               # Unit + integration suite
+│   └── ui/                     # Selenium POM UI test suite
+├── docs/                       # 20+ specification and design documents
+├── scripts/                    # Screenshot capture, report generation, packaging
+├── api.py                      # FastAPI adapter (port 8000)
+├── app.py                      # Streamlit dev UI
+└── .github/workflows/          # GitHub Actions CI/CD pipeline
 ```
 
 ---
 
 ## 3. Quickstart & Running Locally
 
-### Step 1: Install Python Dependencies
+### Prerequisites
+- Python 3.11+
+- Node.js 20+
+- Git
+
+### Step 1 — Clone & install Python deps
 ```bash
+git clone https://github.com/muhammad-abdullah-nova-dev/smart-campus-ai.git
+cd smart-campus-ai
 python -m pip install -r requirements.txt
 ```
 
-### Step 2: Launch the FastAPI Backend Adapter (Port 8000)
+### Step 2 — Start the FastAPI backend (port 8000)
 ```bash
 python -m uvicorn api:app --host 127.0.0.1 --port 8000
 ```
-*Health check:* Verify backend is live at `http://127.0.0.1:8000/api/health`.
+Verify: `http://127.0.0.1:8000/api/health` → `{"status": "healthy", ...}`
 
-### Step 3: Launch the Next.js Premium Interface (Port 3001)
-Open a second terminal:
+Interactive API docs: `http://127.0.0.1:8000/docs`
+
+### Step 3 — Start the Next.js frontend (port 3001)
 ```bash
 cd frontend
 npm install
 npm run build
-npm run start -p 3001
+npm run start -- -p 3001
 ```
-*(Or for development mode: `npm run dev -- -p 3001`)*
+Open: **http://localhost:3001**
 
-Open your browser to: **`http://localhost:3001`**
+> Development mode (hot reload): `npm run dev -- -p 3001`
 
-### Step 4 (Optional): Run the Secondary Streamlit Developer UI
+### Step 4 (Optional) — Streamlit dev UI
 ```bash
 streamlit run app.py
 ```
 
 ---
 
-## 4. Web Interface Views (`docs/16_PREMIUM_UI_DESIGN_SYSTEM.md`)
+## 4. Web Interface Views
 
-The Next.js web application implements the binding visual and interaction standards specified in `docs/16_PREMIUM_UI_DESIGN_SYSTEM.md`:
-
-| Route | View Name | Description |
+| Route | View | Description |
 |---|---|---|
-| `/` | **Operational Overview** | Metric strip (session requests, graph density, active rules, model state), 5 workflow launcher cards, dynamic interactive pipeline diagram, recent requests table. |
-| `/requests/new` | **New Request Studio** | Stepper-based request submission form with 4 instant scenario presets (Normal Booking, Emergency Dispatch, After-Hours Access Denied, Navigation Only), dynamic fields, and role selectors. |
-| `/requests/[requestId]` | **Explainable Request Detail** | Complete multi-engine trace: Outcome badge, execution sequence pills, modular explainable cards (Priority triage estimate, Logic fail-closed decision, CSP timetable allocation, Search route), raw JSON inspector, and copy buttons. |
-| `/history` | **Request History** | Dense session audit log with instant text filter, request-type filter, outcome status filter, and clear session-storage provenance notice. |
-| `/campus-map` | **Interactive Campus Graph** | Interactive SVG graph rendering 13 campus landmarks and 19 road links, route planner supporting A* (scaled admissible Euclidean heuristic), BFS (min-hop), and UCS, with animated path highlighting. |
-| `/modules` | **AI Subsystems Introspection** | Interactive technical deep-dive tabs for Priority (Perceptron & MLP training metrics), Logic (12 first-order rules and fail-closed logic), CSP (MRV/LCV heuristics with live multi-variable solver demo), and Navigation (heuristic scale factor 0.333 and admissibility proof). |
-| `/settings` | **Settings & Provenance** | Active configuration viewer, synthetic dataset metadata, educational demo disclosures, and live backend adapter health check. |
+| `/` | **Overview** | Metric strip, 5 workflow launcher cards, animated pipeline diagram, session history |
+| `/requests/new` | **New Request Studio** | Stepper form, 4 scenario presets, dynamic conditional fields |
+| `/requests/[id]` | **Explainable Detail** | Full AI trace — priority card, logic rule/fact trace, CSP timetable, route card, raw JSON |
+| `/history` | **Request History** | Session audit log with text, type, and status filters |
+| `/campus-map` | **Campus Map** | Interactive SVG + 3D WebGL digital twin, A\*/BFS/UCS route planner |
+| `/modules` | **AI Modules** | Perceptron & MLP metrics, 28 logic rules, live CSP solver demo, heuristic admissibility |
+| `/settings` | **Settings** | Active configs, dataset provenance, educational disclosures |
+
+---
+
+## API Reference
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/api/health` | GET | System health, graph stats, model states, policy counts |
+| `/api/graph?mode=` | GET | Campus graph nodes + edges for map rendering |
+| `/api/route` | POST | Direct pathfinding (BFS / UCS / A*) |
+| `/api/requests` | POST | Submit a request through the full AI pipeline |
+| `/api/requests` | GET | Session request history |
+| `/api/requests/{id}` | GET | Full execution trace for a specific request |
+| `/api/modules` | GET | AI subsystem introspection data |
+| `/api/csp/demo` | POST | Run G1–G6 satisfiable or unsatisfiable CSP fixture |
+| `/api/settings` | GET | Config file paths + dataset metadata |
+
+### Example — Full Service Request
+```bash
+curl -X POST http://127.0.0.1:8000/api/requests \
+  -H "Content-Type: application/json" \
+  -d '{
+    "request_type": "Full_Service_Request",
+    "role": "Instructor",
+    "requested_action": "book",
+    "resource_type": "study_room",
+    "requires_allocation": true,
+    "route_guidance_required": true,
+    "origin": "Main_Gate",
+    "severity": "high",
+    "time_sensitivity": true
+  }'
+```
+
+### Example — Navigation Only
+```bash
+curl -X POST http://127.0.0.1:8000/api/requests \
+  -H "Content-Type: application/json" \
+  -d '{
+    "request_type": "Navigation_Only",
+    "role": "Student",
+    "origin": "Main_Gate",
+    "destination": "AI_Lab"
+  }'
+```
 
 ---
 
 ## 5. Automated Testing & Quality Verification
 
-### Run the Full Pytest Suite
+### Unit + Integration Suite (66 tests)
 ```bash
-pytest tests -v
+python -m pytest tests -v --ignore=tests/ui
 ```
-**Results:** 39 tests pass in ~15s covering:
-- Request normalization and schema validation (`test_preprocessing.py`)
-- Perceptron & MLP model convergence and priority classification (`test_priority.py`)
-- First-Order Logic rule evaluation and fail-closed security (`test_logic.py`)
-- CSP constraint solver with MRV, Degree, LCV, and Forward Checking (`test_csp.py`)
-- BFS, UCS, and A* pathfinding and admissible heuristic scaling (`test_navigation.py`)
-- Strict architectural invariants and pipeline dispatch across all 5 types (`test_orchestrator.py`)
-- Final response aggregation and schema compliance (`test_response.py`)
 
-### Automated Docstring Audit
-Enforces that 100% of functions across all source and test modules begin with a descriptive docstring:
+### UI Test Suite (Selenium — headed, visible browser)
+```bash
+# set HEADED=1 to watch Chrome execute every flow
+$env:HEADED = "1"
+python -m pytest tests/ui -v -s
+
+# adjust speed (seconds between actions)
+$env:PACE = "0.8"   # comfortable watching speed
+$env:PACE = "1.5"   # slow and deliberate
+```
+
+### Docstring Audit (100% enforcement)
 ```bash
 python scripts/verify_docstrings.py
+# → 67/67 files compliant (100.0%)
 ```
-**Results:** `45/45 files compliant (100.0%)`.
 
-### Automated Screenshot Capture
-Captures genuine desktop (1440x960) and mobile (390x844) screenshots using headless Chrome:
-```bash
-python scripts/capture_nextjs_screenshots.py
-```
-Screenshots are saved to `report/screenshots/nextjs/`.
+### What the tests cover
 
-### Build & Package Submission Archive
-Constructs `Smart_Campus_AI_Project_Submission.zip` and verifies extraction in an isolated sandbox:
-```bash
-python scripts/package_submission.py
-```
+| File | Coverage |
+|---|---|
+| `test_preprocessing.py` | Validation, enum parsing, required fields, bool coercion |
+| `test_priority.py` | Perceptron + MLP convergence, ANN cannot authorize |
+| `test_logic.py` | Rule evaluation, fail-closed, prereq/program eligibility |
+| `test_csp.py` | MRV/LCV/FC correctness, booking allocation, G1–G6, unsatisfiable |
+| `test_navigation.py` | BFS optimality, UCS/A* cost equality, admissibility proof |
+| `test_orchestrator.py` | Pipeline dispatch, allocation gate, exact module order |
+| `test_response.py` | Aggregation invariants, status derivation, schema conformance |
+| `tests/unit/` | Fine-grained unit cases per module |
+| `tests/ui/` | Selenium flows — overview, submission, campus map, modules, history |
+
+### CI/CD Pipeline (GitHub Actions)
+Every push to `main`, `develop`, `fixes/**`, or `feature/**` automatically:
+1. Installs Python 3.11 + Node 20 + Chrome stable
+2. Runs all 66 unit tests
+3. Builds the Next.js production bundle
+4. Boots FastAPI + Next.js servers
+5. Runs the full Selenium UI suite (headless)
+6. Uploads JUnit XML reports + failure screenshots as artifacts
 
 ---
 
-## 6. Provenance & Educational Demo Notice
+## By the Numbers
 
-> **Classroom Demo Notice**: The priority training dataset (`data/priority_training.csv`) and default policy rules (`config/policies.json`) are synthetic educational demonstration configurations constructed specifically for this capstone project. They do not represent official university administrative policies or real-world campus data. All four AI algorithms (Perceptron, MLP, First-Order Logic, CSP, and Heuristic Search) are genuine, fully implemented classical AI algorithms that execute deterministically against the provided configurations.
+| Metric | Value |
+|---|---|
+| Automated tests | 66 passing |
+| Request pipeline types | 5 |
+| AI modules | 4 |
+| Campus landmarks | 13 |
+| Road connections | 19 |
+| First-order logic rules | 28 |
+| ANN training samples | 1,200 (synthetic, seed 42) |
+| ANN hidden layers | (4, 3) — MLP operational model |
+| A* heuristic scale factor | ≈ 0.333 (admissible) |
+| Docstring coverage | 100% (67/67 files) |
+| CSP heuristics | MRV · Degree · LCV · Forward Checking |
+| Frontend routes | 7 |
+| API endpoints | 9 |
+
+---
+
+## Bugs Fixed
+
+| Bug | Impact | Fix |
+|---|---|---|
+| Booking pipeline discarded route result | `route` was always `null` despite `SearchService` running | Direct assignment in orchestrator; dead helper functions removed |
+| `CLASSROOM_A.campus_node = "Administration"` | Phantom `NO_ROUTE` for all classroom bookings | Corrected to `Admin_Block` in `config/resources.json` |
+| `bool("false") == True` on flag fields | String payloads triggered unwanted CSP bookings | Strict `_parse_bool` added to preprocessor |
+
+---
+
+<div align="center">
+
+Made with ❤️
+
+**[⭐ Star this repo](https://github.com/muhammad-abdullah-nova-dev/smart-campus-ai)** if you found it useful
+
+</div>
