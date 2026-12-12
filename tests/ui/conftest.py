@@ -106,9 +106,8 @@ def driver(app_servers: None) -> Generator[webdriver.Chrome, None, None]:
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
     options.add_argument("--disable-extensions")
-    options.add_argument("--disable-webgl")          # prevent Three.js WebGL from freezing ChromeDriver
-    options.add_argument("--disable-webgl2")
-    options.add_argument("--disable-accelerated-2d-canvas")
+    # Do NOT disable WebGL — Next.js 15 / Three.js imports crash React render without it.
+    # Instead we switch to 2D mode in the campus map page object immediately after load.
 
     driver_instance = webdriver.Chrome(options=options)
     driver_instance.implicitly_wait(0)  # Use explicit waits exclusively in POM

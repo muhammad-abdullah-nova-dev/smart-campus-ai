@@ -25,6 +25,7 @@ from typing import Any, List, Optional, Tuple
 from selenium import webdriver
 from selenium.common.exceptions import (
     ElementClickInterceptedException,
+    StaleElementReferenceException,
     TimeoutException,
     NoSuchElementException,
 )
@@ -157,25 +158,37 @@ class BasePage:
         locator: Tuple[By, str],
         timeout: int = DEFAULT_TIMEOUT,
     ) -> None:
-        """Wait until element is clickable, scroll it clear of sticky overlays, and click robustly."""
+        """Wait until element is clickable, scroll it clear of sticky overlays, and click robustly.
+
+        Retries up to 3 times on StaleElementReferenceException (React re-renders
+        replace DOM nodes between find and click on slower CI runners).
+        """
         by, query = locator
-        element = WebDriverWait(self.driver, timeout).until(
-            EC.element_to_be_clickable((by, query)),
-            message=f"Element not clickable within {timeout}s: {locator}",
-        )
-        # Scroll element clear of fixed overlays (e.g. sticky top-bar)
-        try:
-            self.driver.execute_script(
-                "arguments[0].scrollIntoView({block: 'center'});", element
-            )
-        except Exception:
-            pass
-        try:
-            element.click()
-        except ElementClickInterceptedException:
-            # Overlay still covers it — click via JavaScript
-            self.driver.execute_script("arguments[0].click();", element)
-        self._pause()
+        for attempt in range(3):
+            try:
+                element = WebDriverWait(self.driver, timeout).until(
+                    EC.element_to_be_clickable((by, query)),
+                    message=f"Element not clickable within {timeout}s: {locator}",
+                )
+                # Scroll element clear of fixed overlays (e.g. sticky top-bar)
+                try:
+                    self.driver.execute_script(
+                        "arguments[0].scrollIntoView({block: 'center'});", element
+                    )
+                except Exception:
+                    pass
+                try:
+                    element.click()
+                    self._pause()
+                    return
+                except ElementClickInterceptedException:
+                    self.driver.execute_script("arguments[0].click();", element)
+                    self._pause()
+                    return
+            except StaleElementReferenceException:
+                if attempt == 2:
+                    raise
+                time.sleep(0.5)  # brief wait for React re-render to settle
 
     def type(
         self,

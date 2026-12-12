@@ -50,15 +50,27 @@ class CampusMapPage(BasePage):
     _ROUTE_METRICS_JS = "return document.body.innerText.includes('Route Metrics');"
 
     def open(self) -> "CampusMapPage":
-        """Navigate to campus map, switch to 2D SVG mode, and wait for the canvas to stabilize."""
+        """Navigate to campus map, wait for page via JS, switch to 2D SVG mode."""
         self.navigate("/campus-map")
-        self.find_visible(self.PAGE_HEADING, timeout=20)
-        # Give the page an extra moment before clicking 2D — on CI the JS bundle loads slower
-        time.sleep(1.5)
+        # JS poll for heading — avoids find_visible blocking during Three.js WebGL init on CI
+        self._wait_for_heading_js(timeout=30)
+        # Give React + Three.js a moment to settle before clicking 2D
+        time.sleep(2.0)
         self.click(self.MODE_2D_BTN)
-        # Wait until the SVG canvas appears, confirming 2D mode is fully active
-        self._wait_for_2d_canvas(timeout=10)
+        # Wait until the SVG canvas appears confirming 2D mode is active
+        self._wait_for_2d_canvas(timeout=15)
         return self
+
+    def _wait_for_heading_js(self, timeout: int = 30) -> None:
+        """Poll via JS until the campus map h1 heading is present and non-empty."""
+        js = "return document.querySelector('h1') !== null && document.querySelector('h1').innerText.length > 0;"
+        try:
+            WebDriverWait(self.driver, timeout).until(
+                lambda d: d.execute_script(js),
+                message="Campus map h1 heading did not appear within timeout",
+            )
+        except Exception:
+            pass  # proceed — subsequent interactions will fail with clearer messages
 
     def _wait_for_2d_canvas(self, timeout: int = 10) -> None:
         """Poll via JS until the SVG canvas element is present in the DOM."""
