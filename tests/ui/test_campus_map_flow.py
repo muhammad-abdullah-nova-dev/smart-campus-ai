@@ -53,5 +53,5 @@ class TestCampusMapFlow:
         campus_map.calculate_route()
         assert campus_map.is_route_computed() is True
 
-        campus_map.click(campus_map.CLEAR_ROUTE_BTN)
-        assert campus_map.is_displayed(campus_map.ROUTE_METRICS_HEADER, timeout=2) is False
+        campus_map.clear_route()
+        assert campus_map.is_route_computed() is False
