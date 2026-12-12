@@ -4,8 +4,6 @@
 
 # Smart Campus AI — Decision Support & Automation System
 
-**AL2002 Artificial Intelligence Lab · Fall 2026 Capstone**
-
 [![CI](https://github.com/muhammad-abdullah-nova-dev/smart-campus-ai/actions/workflows/ui_tests.yml/badge.svg)](https://github.com/muhammad-abdullah-nova-dev/smart-campus-ai/actions/workflows/ui_tests.yml)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=next.js&logoColor=white)
@@ -16,7 +14,7 @@
 
 A full-stack, explainable AI platform that routes campus service requests through a **fail-closed pipeline of four genuine AI engines** — Neural Networks, First-Order Logic, Constraint Satisfaction, and Heuristic Search — and returns a fully auditable decision with rule traces, allocation results, and an optimal navigation path.
 
-[Live Demo](#3-quickstart--running-locally) · [Architecture](#1-system-architecture--ai-invariants) · [API Docs](http://127.0.0.1:8000/docs) · [Test Suite](#5-automated-testing--quality-verification)
+[Quickstart](#3-quickstart--running-locally) · [Architecture](#1-system-architecture--ai-invariants) · [API Docs](http://127.0.0.1:8000/docs) · [Test Suite](#5-automated-testing--quality-verification)
 
 </div>
 
@@ -33,7 +31,7 @@ A full-stack, explainable AI platform that routes campus service requests throug
 - [API Reference](#api-reference)
 - [Testing](#5-automated-testing--quality-verification)
 - [By the Numbers](#by-the-numbers)
-- [Provenance Notice](#6-provenance--educational-demo-notice)
+- [Bugs Fixed](#bugs-fixed)
 
 ---
 
@@ -351,15 +349,7 @@ Every push to `main`, `develop`, `fixes/**`, or `feature/**` automatically:
 
 ---
 
-## 6. Provenance & Educational Demo Notice
-
-> **Classroom Demo Notice**: The priority training dataset (`data/priority_training.csv`) and all default policy rules (`config/policies.json`) are **synthetic educational demonstration configurations** constructed for this capstone project. They do not represent official university administrative policies or real-world campus data.
->
-> All four AI algorithms — Perceptron, MLP, First-Order Logic, CSP, and Heuristic Search — are genuine, fully-implemented classical AI algorithms that execute deterministically against the provided configurations.
-
----
-
-## Bugs Fixed in This Session
+## Bugs Fixed
 
 | Bug | Impact | Fix |
 |---|---|---|
@@ -371,7 +361,7 @@ Every push to `main`, `develop`, `fixes/**`, or `feature/**` automatically:
 
 <div align="center">
 
-Made with ❤️ · AL2002 AI Lab · Fall 2026
+Made with ❤️
 
 **[⭐ Star this repo](https://github.com/muhammad-abdullah-nova-dev/smart-campus-ai)** if you found it useful
 
