@@ -2,10 +2,19 @@
 
 Provides locators and interactions for inspecting neural network priority models,
 First-Order Logic rule inventories, CSP heuristics, and executing interactive CSP solvers.
+
+CI notes
+────────
+React re-renders the tab bar after /api/modules data arrives, causing
+StaleElementReferenceException on tab clicks. BasePage.click() now retries
+up to 3 times on stale references. ModulesPage.open() also waits for the
+API data to settle before returning.
 """
 
+import time
 from typing import Tuple
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
 
 from tests.ui.pages.base_page import BasePage
 
@@ -25,9 +34,26 @@ class ModulesPage(BasePage):
     RULES_TABLE: Tuple[By, str] = (By.CSS_SELECTOR, "table.data-table")
 
     def open(self) -> "ModulesPage":
-        """Navigate directly to the AI modules introspection route."""
+        """Navigate to the AI modules introspection route and wait for API data to settle."""
         self.navigate("/modules")
+        # Wait for the heading to confirm the page rendered
+        self.find_visible(self.PAGE_HEADING, timeout=15)
+        # Wait for the first tab button to be stable — API fetch re-renders the tab bar on load
+        self._wait_for_tabs_stable(timeout=10)
         return self
+
+    def _wait_for_tabs_stable(self, timeout: int = 10) -> None:
+        """Poll via JS until the Priority Models tab button is present in the DOM."""
+        js = "return Array.from(document.querySelectorAll('button')).some(b => b.innerText.includes('Priority Models'));"
+        try:
+            WebDriverWait(self.driver, timeout).until(
+                lambda d: d.execute_script(js),
+                message="Module tab buttons did not stabilize within timeout",
+            )
+            # Small extra pause to let any in-flight React state updates complete
+            time.sleep(0.5)
+        except Exception:
+            pass
 
     def switch_to_priority_tab(self) -> None:
         """Switch to the Priority Models (ANN) introspection tab."""
@@ -56,4 +82,3 @@ class ModulesPage(BasePage):
     def is_rules_table_displayed(self) -> bool:
         """Verify whether the declarative logic rules table is visible."""
         return self.is_displayed(self.RULES_TABLE)
-
