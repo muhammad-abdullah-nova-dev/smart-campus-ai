@@ -106,6 +106,9 @@ def driver(app_servers: None) -> Generator[webdriver.Chrome, None, None]:
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
     options.add_argument("--disable-extensions")
+    options.add_argument("--disable-webgl")          # prevent Three.js WebGL from freezing ChromeDriver
+    options.add_argument("--disable-webgl2")
+    options.add_argument("--disable-accelerated-2d-canvas")
 
     driver_instance = webdriver.Chrome(options=options)
     driver_instance.implicitly_wait(0)  # Use explicit waits exclusively in POM
